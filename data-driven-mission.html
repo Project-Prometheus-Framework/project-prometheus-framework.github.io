@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="FJ">
+    <title>The Empirical Case for Small, Local Harnesses — Data-Driven Mission | Project Prometheus Framework</title>
+    <meta name="description" content="Data-driven mission of Project Prometheus Framework: how global access telemetry, agentic token economics, workforce studies, and enterprise retrieval pivots validate local CPU-only harnesses.">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Editorial Google Fonts: Cormorant Garamond, Source Serif 4, and Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        serif: ['"Source Serif 4"', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Theme Custom Properties for Parchment, Paper, and Nocturne */
+        :root {
+            --bg-page: #F6F1E7;
+            --bg-surface: #EFE8D8;
+            --bg-elevated: #FAF6EE;
+            --text-primary: #1F1C18;
+            --text-secondary: #585046;
+            --text-muted: #7C7265;
+            --border-hairline: #D8CFC0;
+            --accent-ember: #B84A27;
+            --accent-ember-soft: rgba(184, 74, 39, 0.14);
+            --highlight-bg: rgba(184, 74, 39, 0.22);
+            --header-glass: rgba(246, 241, 231, 0.92);
+        }
+
+        [data-theme="paper"] {
+            --bg-page: #FFFFFF;
+            --bg-surface: #F7F7F5;
+            --bg-elevated: #FFFFFF;
+            --text-primary: #141413;
+            --text-secondary: #4A4A46;
+            --text-muted: #73736E;
+            --border-hairline: #E2E2DD;
+            --accent-ember: #B84A27;
+            --accent-ember-soft: rgba(184, 74, 39, 0.1);
+            --highlight-bg: rgba(184, 74, 39, 0.18);
+            --header-glass: rgba(255, 255, 255, 0.92);
+        }
+
+        [data-theme="nocturne"] {
+            --bg-page: #141413;
+            --bg-surface: #1E1D1B;
+            --bg-elevated: #242320;
+            --text-primary: #EAE5DC;
+            --text-secondary: #B5ADA0;
+            --text-muted: #888075;
+            --border-hairline: #312E2A;
+            --accent-ember: #E06D44;
+            --accent-ember-soft: rgba(224, 109, 68, 0.15);
+            --highlight-bg: rgba(224, 109, 68, 0.28);
+            --header-glass: rgba(20, 20, 19, 0.92);
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            transition: background-color 0.35s ease, color 0.35s ease;
+            overflow-x: hidden;
+        }
+
+        .surface-box {
+            background-color: var(--bg-surface);
+            border-color: var(--border-hairline);
+            transition: background-color 0.35s ease, border-color 0.35s ease;
+        }
+
+        .elevated-card {
+            background-color: var(--bg-elevated);
+            border-color: var(--border-hairline);
+            transition: all 0.25s ease;
+        }
+
+        .hairline {
+            border-color: var(--border-hairline);
+        }
+
+        .sticky-bar {
+            background-color: var(--header-glass);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-color: var(--border-hairline);
+        }
+
+        .drop-cap::first-letter {
+            float: left;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 4.35rem;
+            line-height: 0.82;
+            padding-top: 0.25rem;
+            padding-right: 0.75rem;
+            padding-bottom: 0.1rem;
+            font-weight: 600;
+            color: var(--accent-ember);
+        }
+
+        .prose-essay {
+            font-size: var(--essay-font-size, 1.1875rem);
+            line-height: 1.82;
+            transition: font-size 0.2s ease;
+        }
+
+        .cite-mention {
+            border-bottom: 1px dotted var(--accent-ember);
+            transition: background-color 0.35s ease, box-shadow 0.35s ease;
+            border-radius: 3px;
+            padding: 0 2px;
+        }
+
+        .cite-mention.is-highlighted {
+            background-color: var(--highlight-bg);
+            box-shadow: 0 0 0 3px var(--highlight-bg);
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .ref-anchor {
+            color: var(--accent-ember);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.72em;
+            font-weight: 600;
+            vertical-align: super;
+            line-height: 0;
+            text-decoration: none;
+            padding: 0 1px;
+        }
+        .ref-anchor:hover { text-decoration: underline; }
+
+        [id^="ref-"] {
+            scroll-margin-top: 5rem;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-[#B84A27]/20">
+
+    <!-- Sticky Reader Utility Header -->
+    <header class="sticky top-0 z-50 sticky-bar border-b transition-colors duration-300">
+        <div class="w-full h-[3px] bg-transparent">
+            <div id="reading-progress" class="h-full bg-[#B84A27] transition-all duration-100 ease-out" style="width: 0%;"></div>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-2">
+            <!-- Brand & Navigation -->
+            <div class="flex items-center gap-3 min-w-0">
+                <a href="index.html" class="flex items-center gap-2.5 group focus:outline-none min-w-0">
+                    <span class="w-2 h-2 rounded-full bg-[#B84A27] inline-block shrink-0"></span>
+                    <span class="font-display font-bold tracking-[0.14em] text-sm sm:text-base uppercase truncate">Project Prometheus Framework</span>
+                </a>
+                <nav aria-label="Primary pages" class="hidden md:flex items-center gap-4 ml-4 pl-4 border-l hairline text-xs font-sans shrink-0" style="color: var(--text-secondary);">
+                    <a href="index.html" class="hover:text-[#B84A27] transition-colors">Index</a>
+                    <a href="philosophy-driven-mission.html" class="hover:text-[#B84A27] transition-colors">Philosophy</a>
+                    <a href="data-driven-mission.html" class="text-[#B84A27] font-semibold">Data Evidence</a>
+                    <a href="system-design.html" class="hover:text-[#B84A27] transition-colors">System Design</a>
+                </nav>
+            </div>
+
+            <!-- Reader Controls -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <div role="group" aria-label="Reading theme" class="flex items-center p-0.5 rounded-lg border hairline surface-box text-xs font-sans">
+                    <button type="button" onclick="setTheme('parchment')" id="btn-theme-parchment" class="theme-btn px-2.5 py-1.5 rounded-md font-medium transition-all cursor-pointer" title="Warm Parchment Theme">
+                        Parchment
+                    </button>
+                    <button type="button" onclick="setTheme('paper')" id="btn-theme-paper" class="theme-btn px-2.5 py-1.5 rounded-md font-medium transition-all cursor-pointer" title="Crisp Paper Theme">
+                        Paper
+                    </button>
+                    <button type="button" onclick="setTheme('nocturne')" id="btn-theme-nocturne" class="theme-btn px-2.5 py-1.5 rounded-md font-medium transition-all cursor-pointer" title="Dark Nocturne Theme">
+                        Nocturne
+                    </button>
+                </div>
+
+                <div role="group" aria-label="Text size" class="hidden sm:flex items-center p-0.5 rounded-lg border hairline surface-box font-serif">
+                    <button type="button" onclick="setFontSize('small')" id="btn-size-small" class="size-btn px-2.5 py-1 rounded-md text-xs transition-all cursor-pointer" title="Smaller text">
+                        A-
+                    </button>
+                    <button type="button" onclick="setFontSize('default')" id="btn-size-default" class="size-btn px-2.5 py-1 rounded-md text-sm font-semibold transition-all cursor-pointer" title="Default text">
+                        A
+                    </button>
+                    <button type="button" onclick="setFontSize('large')" id="btn-size-large" class="size-btn px-2.5 py-1 rounded-md text-base font-semibold transition-all cursor-pointer" title="Larger text">
+                        A+
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Publication Masthead Banner -->
+    <div class="max-w-4xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14 pb-6 text-center border-b hairline">
+        <p class="font-display text-2xl sm:text-3xl font-bold tracking-[0.22em] uppercase">THE PROMETHEUS REVIEW</p>
+        <p class="font-serif italic text-sm sm:text-base mt-1" style="color: var(--text-secondary);">Project Prometheus Framework &bull; Global Empirical Data &amp; Technical Architecture Validation</p>
+    </div>
+
+    <!-- Main Article Container -->
+    <main class="max-w-4xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14 pb-20">
+        
+        <!-- Article Header -->
+        <header class="max-w-3xl mx-auto text-center mb-10 sm:mb-12">
+            <div class="inline-flex items-center gap-2 mb-4">
+                <span class="font-sans text-[11px] sm:text-xs font-semibold tracking-[0.18em] uppercase text-[#B84A27]">
+                    DATA-DRIVEN MISSION &bull; GLOBAL ACCESS &amp; SYSTEMS VALIDATION
+                </span>
+            </div>
+
+            <h1 class="font-display font-semibold text-4xl sm:text-5xl lg:text-[3.85rem] leading-[1.08] tracking-tight mb-5">
+                The Empirical Case for Small, Local Harnesses
+            </h1>
+
+            <p class="font-serif italic text-lg sm:text-2xl leading-relaxed max-w-2xl mx-auto mb-7" style="color: var(--text-secondary);">
+                How Global Access Telemetry, Agentic Token Economics, Workforce Studies, and Enterprise Retrieval Pivots Converge on Offline CPU-First Design
+            </p>
+
+            <!-- Metadata Bar (No Email, No Institution Text) -->
+            <div class="flex flex-wrap items-center justify-center gap-3 text-xs font-sans tracking-wider uppercase py-3 border-y hairline" style="color: var(--text-muted);">
+                <span>By FJ</span>
+                <span aria-hidden="true">•</span>
+                <span>7 Min Read</span>
+                <span aria-hidden="true">•</span>
+                <span>Project Prometheus Framework</span>
+            </div>
+        </header>
+
+        <!-- Framed Editorial SVG Plate: 3-Pillar Empirical Architecture -->
+        <figure class="my-10 sm:my-14">
+            <div class="p-3 sm:p-5 rounded-xl border hairline surface-box shadow-sm">
+                <div class="rounded-lg overflow-hidden border hairline bg-[#181715]">
+                    <svg viewBox="0 0 960 400" class="w-full h-auto block" role="img" aria-label="Editorial data plate summarizing three empirical forces: Global Access Gap (26x reach disparity, 72% offline), Cloud Token Explosion and Skill Erosion (86.2K agent context, 259x multiplier, 500x water, 53% skill erosion), and Local Retrieval-First Convergence (3K KV-cached buffer, 82% model churn, RAG/RA-ICL and deterministic tools).">
+                        <defs>
+                            <linearGradient id="plateBg" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#1A1D24"/>
+                                <stop offset="50%" stop-color="#1D1B1A"/>
+                                <stop offset="100%" stop-color="#241B19"/>
+                            </linearGradient>
+                            <linearGradient id="emberBar" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#B84A27"/>
+                                <stop offset="100%" stop-color="#E69A4C"/>
+                            </linearGradient>
+                            <linearGradient id="slateBar" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#3E6B7E"/>
+                                <stop offset="100%" stop-color="#6DA4B8"/>
+                            </linearGradient>
+                            <linearGradient id="sageBar" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#2E6F5E"/>
+                                <stop offset="100%" stop-color="#68B09A"/>
+                            </linearGradient>
+                        </defs>
+
+                        <rect width="960" height="400" fill="url(#plateBg)"/>
+
+                        <!-- Subtle Academic Grid -->
+                        <g stroke="#EAE5DC" stroke-opacity="0.05" stroke-width="1">
+                            <line x1="320" y1="24" x2="320" y2="376"/>
+                            <line x1="640" y1="24" x2="640" y2="376"/>
+                            <line x1="28" y1="86" x2="932" y2="86"/>
+                        </g>
+
+                        <!-- Column 1: Global Access Divide -->
+                        <g transform="translate(30, 32)">
+                            <text x="0" y="14" fill="#89B4C4" font-family="Inter, sans-serif" font-size="10" font-weight="600" letter-spacing="2">I. GLOBAL ACCESS DIVIDE</text>
+                            <text x="0" y="38" fill="#EAE5DC" font-family="Cormorant Garamond, Georgia, serif" font-size="22" font-weight="600">Reach vs. Demand</text>
+
+                            <text x="0" y="96" fill="#F2DEC4" font-family="Cormorant Garamond, Georgia, serif" font-size="44" font-weight="700">26&times;</text>
+                            <text x="82" y="84" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="11">Cross-country weekly</text>
+                            <text x="82" y="99" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="11">user reach gap</text>
+
+                            <!-- Visual Bar Comparison: 26x vs 1.3x -->
+                            <rect x="0" y="120" width="250" height="8" rx="2" fill="#2A2E38"/>
+                            <rect x="0" y="120" width="242" height="8" rx="2" fill="url(#slateBar)"/>
+                            <text x="0" y="143" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="10">72% offline in low-adoption nations</text>
+
+                            <rect x="0" y="158" width="250" height="8" rx="2" fill="#2A2E38"/>
+                            <rect x="0" y="158" width="18" height="8" rx="2" fill="#D4AF6A"/>
+                            <text x="0" y="181" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="10">Only 1.3&times; depth gap once connected</text>
+
+                            <line x1="0" y1="205" x2="255" y2="205" stroke="#EAE5DC" stroke-opacity="0.12"/>
+                            <text x="0" y="232" fill="#EAE5DC" font-family="Source Serif 4, Georgia, serif" font-size="15" font-weight="600">&gt;70% Self-Directed Learning</text>
+                            <text x="0" y="252" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="11">Languages (17%) &amp; Math (24%)</text>
+                            <text x="0" y="274" fill="#89B4C4" font-family="Inter, sans-serif" font-size="10.5">World Bank: “Small AI” on refurbished CPUs</text>
+                            <text x="0" y="318" fill="#7C7265" font-family="Inter, sans-serif" font-size="9.5">Sources: Google ATLAS 2.0 • World Bank [1–3]</text>
+                        </g>
+
+                        <!-- Column 2: Cloud Agent Economics & Skill Erosion -->
+                        <g transform="translate(350, 32)">
+                            <text x="0" y="14" fill="#E06D44" font-family="Inter, sans-serif" font-size="10" font-weight="600" letter-spacing="2">II. CLOUD AGENT ESCALATION</text>
+                            <text x="0" y="38" fill="#EAE5DC" font-family="Cormorant Garamond, Georgia, serif" font-size="22" font-weight="600">Tokens &amp; Skill Erosion</text>
+
+                            <text x="0" y="96" fill="#E69A4C" font-family="Cormorant Garamond, Georgia, serif" font-size="44" font-weight="700">86.2K</text>
+                            <text x="122" y="84" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="11">Avg. agent payload</text>
+                            <text x="122" y="99" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="11">(24&times; human 3.5K avg.)</text>
+
+                            <!-- Multipliers -->
+                            <rect x="0" y="120" width="250" height="8" rx="2" fill="#2A2E38"/>
+                            <rect x="0" y="120" width="225" height="8" rx="2" fill="url(#emberBar)"/>
+                            <text x="0" y="143" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="10">Up to 259&times; tokens &amp; 500&times; water spike</text>
+
+                            <rect x="0" y="158" width="250" height="8" rx="2" fill="#2A2E38"/>
+                            <rect x="0" y="158" width="132" height="8" rx="2" fill="#C9735B"/>
+                            <text x="0" y="181" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="10">53% see skill erosion (only 29% mitigate)</text>
+
+                            <line x1="0" y1="205" x2="255" y2="205" stroke="#EAE5DC" stroke-opacity="0.12"/>
+                            <text x="0" y="232" fill="#EAE5DC" font-family="Source Serif 4, Georgia, serif" font-size="15" font-weight="600">&minus;20% CS Enrollment Peak</text>
+                            <text x="0" y="252" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="11">AI literacy #1 skill (53%), ~7-hr entry rung</text>
+                            <text x="0" y="274" fill="#E06D44" font-family="Inter, sans-serif" font-size="10.5">8&times; input cost penalty on KV cache misses</text>
+                            <text x="0" y="318" fill="#7C7265" font-family="Inter, sans-serif" font-size="9.5">Sources: OpenAI • Anthropic • WEF • OpenRouter [4–9]</text>
+                        </g>
+
+                        <!-- Column 3: Independent Convergence -->
+                        <g transform="translate(670, 32)">
+                            <text x="0" y="14" fill="#72B8A3" font-family="Inter, sans-serif" font-size="10" font-weight="600" letter-spacing="2">III. ARCHITECTURAL CONVERGENCE</text>
+                            <text x="0" y="38" fill="#EAE5DC" font-family="Cormorant Garamond, Georgia, serif" font-size="22" font-weight="600">Local Retrieval-First</text>
+
+                            <text x="0" y="96" fill="#72B8A3" font-family="Cormorant Garamond, Georgia, serif" font-size="44" font-weight="700">82%</text>
+                            <text x="86" y="84" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="11">Traffic on models</text>
+                            <text x="86" y="99" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="11">&lt;90 days old (high churn)</text>
+
+                            <rect x="0" y="120" width="250" height="8" rx="2" fill="#2A2E38"/>
+                            <rect x="0" y="120" width="205" height="8" rx="2" fill="url(#sageBar)"/>
+                            <text x="0" y="143" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="10">78% open-weight token share globally</text>
+
+                            <rect x="0" y="158" width="250" height="8" rx="2" fill="#2A2E38"/>
+                            <rect x="0" y="158" width="12" height="8" rx="2" fill="#B84A27"/>
+                            <text x="0" y="181" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="10">Only 4% pin geographic data residency</text>
+
+                            <line x1="0" y1="205" x2="255" y2="205" stroke="#EAE5DC" stroke-opacity="0.12"/>
+                            <text x="0" y="232" fill="#EAE5DC" font-family="Source Serif 4, Georgia, serif" font-size="15" font-weight="600">RAG &amp; RA-ICL &gt; Pretraining</text>
+                            <text x="0" y="252" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="11">50.6B BloombergGPT shelved for ASKB stack</text>
+                            <text x="0" y="274" fill="#72B8A3" font-family="Inter, sans-serif" font-size="10.5">C.A.T.S. (3K KV) &amp; D.O.G.S. (Deterministic Tools)</text>
+                            <text x="0" y="318" fill="#7C7265" font-family="Inter, sans-serif" font-size="9.5">Sources: OpenRouter • Bloomberg • EMNLP 24 [9–14]</text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+            <figcaption class="mt-3 text-center font-sans text-xs sm:text-[13px] tracking-wide leading-relaxed max-w-2xl mx-auto" style="color: var(--text-muted);">
+                <span class="font-semibold uppercase tracking-wider text-[#B84A27]">Plate I —</span>
+                Synthesis of late-2026 empirical datasets spanning global access barriers, agentic token economics, and enterprise retrieval pivots.
+            </figcaption>
+        </figure>
+
+        <!-- Essay Prose Body -->
+        <article id="essay-body" class="max-w-[68ch] mx-auto font-serif prose-essay space-y-7">
+            
+            <!-- Introduction with Drop Cap -->
+            <p class="drop-cap">
+                Arguments for local, offline artificial intelligence are often mistaken for ideological preference. Yet empirical data published across late 2026 by the world’s largest technology laboratories, economic institutions, and inference routers points toward a grounded engineering conclusion: centralized, meter-based cloud AI leaves billions locked out by connectivity and cost, encourages cognitive dependency, and inflates context payloads far beyond what ordinary tasks require. Together, these datasets establish the empirical foundation for <strong>Project Prometheus Framework</strong>—and independently validate the retrieval-first, CPU-optimized design of <strong>C.A.T.S.</strong> and <strong>D.O.G.S.</strong>
+            </p>
+
+            <!-- Section I -->
+            <section class="pt-4">
+                <div class="flex items-center gap-4 mb-5">
+                    <div class="h-px flex-1 hairline border-t"></div>
+                    <span class="text-[#B84A27] text-xs font-sans tracking-[0.2em] uppercase">Section I</span>
+                    <div class="h-px flex-1 hairline border-t"></div>
+                </div>
+                <h2 class="font-display font-semibold text-2xl sm:text-3xl leading-snug mb-5 text-center sm:text-left">
+                    I. The Global Access Divide: Demand Is Universal, Cloud Infrastructure Is Not
+                </h2>
+                <p>
+                    Empirical telemetry released in December 2026 demonstrates that the primary barrier blocking worldwide AI adoption is not lack of human curiosity—it is <strong>connectivity, device access, and recurring cloud cost</strong>. Analyzing <strong>60 million de-identified interactions across 151 countries</strong>, <span class="cite-mention" data-source="google"><strong>Google’s <em>AI &amp; Economy ATLAS 2.0</em></strong> (December 15, 2026)</span><a href="#ref-1" class="ref-anchor">[1]</a> found that over <strong>90% of cross-country usage disparity</strong> stems from differences in weekly users per capita (“reach”), which exhibits a <strong>26-fold gap</strong> between the top and bottom fifth of countries—whereas among people who actually gain access, weekly usage depth differs by just <strong>1.3&times;</strong>. In low-adoption economies, <strong>only 28% of residents are online</strong> (versus 92% at the top), and basic mobile data consumes <strong>7% of monthly income</strong> (versus under 0.5% in wealthy nations). Controlling for internet access cuts the global reach gap from 26&times; to 7&times;, while computers are <strong>4&times; as likely to support productive work</strong> as mobile phones<a href="#ref-1" class="ref-anchor">[1]</a>.
+                </p>
+                <p>
+                    Global economic institutions arrived at the exact same constraint. In its flagship <span class="cite-mention" data-source="worldbank"><strong><em>World Development Report 2026</em></strong> (September 2026)</span><a href="#ref-2" class="ref-anchor">[2]</a>, the <strong>World Bank</strong> advocates an <em>“Adopt, Adapt, then Advance”</em> pathway centered on small, locally adapted applications in education and public services that reduce dependence on single technology providers. One month later, the <span class="cite-mention" data-source="worldbank">World Bank Group’s implementation plan, <strong><em>@A Billion</em></strong> (October 2026)</span><a href="#ref-3" class="ref-anchor">[3]</a>, explicitly prioritized enabling <strong>“small AI”</strong>—low-cost tools engineered specifically for <strong>limited connectivity, constrained computing power, and refurbished devices</strong>. Equitable access cannot wait for universal broadband, discrete graphics accelerators, or recurring monthly subscriptions.
+                </p>
+            </section>
+
+            <!-- Section II -->
+            <section class="pt-4">
+                <div class="flex items-center gap-4 mb-5">
+                    <div class="h-px flex-1 hairline border-t"></div>
+                    <span class="text-[#B84A27] text-xs font-sans tracking-[0.2em] uppercase">Section II</span>
+                    <div class="h-px flex-1 hairline border-t"></div>
+                </div>
+                <h2 class="font-display font-semibold text-2xl sm:text-3xl leading-snug mb-5 text-center sm:text-left">
+                    II. What People Actually Need: Personal Tutors and Local Adaptation
+                </h2>
+                <p>
+                    <span class="cite-mention" data-source="google"><em>ATLAS 2.0</em></span> also clarifies what everyday users actually seek when they open an AI interface: <strong>nine in ten consumer conversations occur outside work</strong>, and <strong>learning ranks second globally (16.9%)</strong>—nearly double workplace usage (9.7%)<a href="#ref-1" class="ref-anchor">[1]</a>. Over <strong>70% of adult learning queries are self-directed personal interest</strong> rather than formal coursework, led overwhelmingly by <strong>foreign languages (17%)</strong> and English as a second language (while formal coursework concentrates in mathematics at 24%), leading Google’s researchers to note that <em>“the alternative is often no tutor at all”</em><a href="#ref-1" class="ref-anchor">[1]</a>. Inside the workplace, meanwhile, generic chatbots remain <em>“broad but shallow”</em>: 73% of work usage clusters into just 250 out of 2,083 repeatable tasks (covering at least half of a job’s activities in only <strong>11% of occupations</strong>), while communities strongly adapt AI toward hyper-local livelihoods—such as rural regions devoting 2.7&times; higher work shares to agriculture and forestry, or skilled trades verifying safety codes<a href="#ref-1" class="ref-anchor">[1]</a>.
+                </p>
+                <p>
+                    Global workforce expectations reinforce this training urgency. Surveying more than <strong>1,500 major employers (500+ staff)</strong> representing 24 million workers across 55 economies, the <span class="cite-mention" data-source="wef"><strong>World Economic Forum’s <em>Future of Jobs Report 2027</em></strong> (December 2026)</span><a href="#ref-4" class="ref-anchor">[4]</a> identifies <strong>AI literacy as the #1 core skill (53%)</strong> and <strong>fastest-growing skill through 2032 (82%)</strong>. Notably, Coursera data cited inside the report estimates beginner-level AI literacy requires roughly <strong>seven hours</strong> (versus 136 hours for applied AI and automation)—yet out of every 100 workers, <strong>64 require training</strong> while <strong>14 (one in seven) are unlikely to receive it</strong>, and small businesses under 500 employees are excluded from the sample entirely<a href="#ref-4" class="ref-anchor">[4]</a>.
+                </p>
+
+                <blockquote class="my-9 sm:my-11 py-6 px-6 sm:px-10 border-y hairline text-center relative">
+                    <span class="block font-display text-4xl text-[#B84A27] leading-none mb-2" aria-hidden="true">“</span>
+                    <p class="font-display italic font-medium text-2xl sm:text-[1.75rem] leading-snug">
+                        “AI acts as an on-demand informal tutor for adults learning out of personal interest, where the alternative is often no tutor at all.”
+                    </p>
+                    <footer class="mt-3 font-sans text-xs uppercase tracking-[0.16em]" style="color: var(--text-muted);">
+                        — Google AI &amp; Economy ATLAS 2.0 (Finding 14, Dec 15, 2026)
+                    </footer>
+                </blockquote>
+            </section>
+
+            <!-- Section III -->
+            <section class="pt-2">
+                <div class="flex items-center gap-4 mb-5">
+                    <div class="h-px flex-1 hairline border-t"></div>
+                    <span class="text-[#B84A27] text-xs font-sans tracking-[0.2em] uppercase">Section III</span>
+                    <div class="h-px flex-1 hairline border-t"></div>
+                </div>
+                <h2 class="font-display font-semibold text-2xl sm:text-3xl leading-snug mb-5 text-center sm:text-left">
+                    III. The Agentic Token Explosion and the Skill-Erosion Warning
+                </h2>
+                <p>
+                    While billions remain locked out by connectivity and cost, frontier cloud architectures are moving in the opposite economic direction: multiplying token consumption and shifting execution away from human operators. <span class="cite-mention" data-source="openai"><strong>OpenAI’s December 2026 enterprise report</strong></span><a href="#ref-5" class="ref-anchor">[5]</a> documents agentic products (<em>Codex</em>, <em>ChatGPT Work</em>, and persistent <em>Dots</em>) surging from <strong>3% to 76% of enterprise output tokens</strong> within a year, widening the top-10% “frontier gap” to <strong>8.1&times;</strong>—and reaching <strong>59&times; to 259&times;</strong> inside OpenAI’s own teams. Simultaneously, <span class="cite-mention" data-source="openai">OpenAI’s <strong><em>Public Benefit Impact Report 2026</em></strong> (December 17, 2026)</span><a href="#ref-6" class="ref-anchor">[6]</a> reveals that while a median text query uses 0.33 Wh, the <strong>heaviest 10% of queries (long agentic jobs) consume over half of all electricity and jump 500-fold in on-site cooling water</strong> (even while omitting model training and API traffic)—and records over 300 million weekly users asking health questions and 200 million monthly users asking finance questions on centralized servers<a href="#ref-6" class="ref-anchor">[6]</a>.
+                </p>
+                <p>
+                    This shift carries documented human costs. <span class="cite-mention" data-source="anthropic"><strong>Anthropic’s <em>Economic Index: Undercurrents</em></strong> (December 15, 2026)</span><a href="#ref-7" class="ref-anchor">[7]</a> reports that surveyed workers estimate AI can independently complete <strong>44% of their tasks</strong> (projected to reach <strong>50.8% by April 2027</strong>), alongside a falling labor share of income (52.8% in Q2 2026) and a <strong>nearly 20% drop in US four-year college computing-major enrollments</strong> from their 2024 peak. Similarly, <strong>53% of WEF-surveyed employers observe workforce skill erosion</strong> while only <strong>29% actively mitigate it</strong> (with 45%→23% decline in degrees as top skill proof)<a href="#ref-4" class="ref-anchor">[4]</a>, and <span class="cite-mention" data-source="a16z"><strong>Andreessen Horowitz’s a16z Frontier</strong> (<em>Big Ideas 2027</em>, December 16–17, 2026)</span><a href="#ref-8" class="ref-anchor">[8]</a> bluntly forecasts that <em>“human-centric constraints were relaxed,”</em> <em>“the physical world leaves human ergonomics behind,”</em> and <em>“agents [give] humans jobs and objectives.”</em> When cloud interfaces hide how intelligence operates, human capability risks eroding precisely as dependency compounds.
+                </p>
+            </section>
+
+            <!-- Section IV -->
+            <section class="pt-4">
+                <div class="flex items-center gap-4 mb-5">
+                    <div class="h-px flex-1 hairline border-t"></div>
+                    <span class="text-[#B84A27] text-xs font-sans tracking-[0.2em] uppercase">Section IV</span>
+                    <div class="h-px flex-1 hairline border-t"></div>
+                </div>
+                <h2 class="font-display font-semibold text-2xl sm:text-3xl leading-snug mb-5 text-center sm:text-left">
+                    IV. Technical Validation: Why Retrieval-First, Swappable CPU Harnesses Work
+                </h2>
+                <p>
+                    Large-scale multi-model routing telemetry and enterprise production pivots independently validate the core architectural choices behind <strong>Project Prometheus Framework</strong>’s twin engines—<strong>C.A.T.S.</strong> and <strong>D.O.G.S.</strong> Analyzing <strong>3.13 quadrillion tokens and 209 billion requests</strong>, <span class="cite-mention" data-source="openrouter"><strong>OpenRouter’s <em>State of AI 2026</em></strong> (December 8, 2026)</span><a href="#ref-9" class="ref-anchor">[9]</a> shows that agentic keys reached <strong>79% of all token volume</strong>, averaging <strong>86,200 tokens per request (24&times; the 3,500-token human average)</strong> across <strong>112 turns</strong> simply from repeatedly re-reading context. Prompt/KV caching—rather than list-price reductions—drove an 84% drop in blended price ($0.88 down to $0.14–$0.17/1M tokens), because <strong>uncached input costs roughly 8&times; more</strong> than cached input (and output 28&times; more)<a href="#ref-9" class="ref-anchor">[9]</a>. Equally telling, in interactive roleplay, <em>Claude Sonnet 4.5</em> retained #1 spend share over a year post-launch, demonstrating that <strong>communicative style and persona affinity can outweigh raw parameter intelligence</strong><a href="#ref-9" class="ref-anchor">[9]</a>. That aligns directly with C.A.T.S.’s bounded ~3,000-token active window (inside a 4,096-token safety ceiling), pinned Core Memory KV-prefix reuse, and domain-shaped character personas—while making KV-cache behavior transparent inside a “glass-box” monitor.
+                </p>
+                <p>
+                    OpenRouter also reveals extreme volatility: <strong>82% of traffic runs on models released in the last 90 days</strong>, open-weight token share grew from <strong>31% to 78%</strong>, 49% of large organizations enforce spend-limit circuit breakers, and <strong>37% require Zero Data Retention (ZDR)—yet only 4% of routing rules pin geographic residency</strong><a href="#ref-9" class="ref-anchor">[9]</a>. Architectures welded to a single closed API or base-model-coupled <strong>LoRA</strong> adapters depreciate quarterly, whereas a <strong>model-agnostic harness</strong> atop standardized local runtimes like <span class="cite-mention" data-source="llamacpp"><strong><code>llama.cpp</code> v1.0.0</strong> (November 13, 2026)</span><a href="#ref-10" class="ref-anchor">[10]</a> swaps newer quantized GGUF weights immediately while guaranteeing physical data residency on the user’s disk.
+                </p>
+                <p>
+                    Finally, <span class="cite-mention" data-source="bloomberg"><strong>Bloomberg’s 2023–2026 AI trajectory</strong></span> serves as an independent real-world stress test confirming why domain knowledge belongs in retrieval and deterministic tools before fine-tuning. In March 2023, Bloomberg trained its 50.6B-parameter <em>BloombergGPT</em> on 512 A100 GPUs for 53 days<a href="#ref-11" class="ref-anchor">[11]</a>—only for unadapted generalist GPT-4 to outperform it months later on ConvFinQA (<strong>76.5 vs. 43.4</strong>), Financial PhraseBank (<strong>86 vs. 51</strong>), and FiQA (<strong>88.1 vs. 75.1</strong>)<a href="#ref-12" class="ref-anchor">[12]</a>. By April 2026, Bloomberg confirmed <em>BloombergGPT</em> is <strong>used in zero products</strong>, shipping instead its live <strong>ASKB</strong> stack: routing across commercial, open-weight, and compact single-GPU specialists grounded by <strong>live permissioned retrieval, excerpt-level citations, and deterministic <code>BQL</code> query tools</strong> (client data never trains models)<a href="#ref-13" class="ref-anchor">[13]</a>. Peer-reviewed experiments by <span class="cite-mention" data-source="ovadia"><strong>Ovadia et al. (EMNLP 2024)</strong></span><a href="#ref-14" class="ref-anchor">[14]</a> similarly proved RAG consistently outperforms unsupervised fine-tuning for factual injection. Approaching the problem independently from the opposite compute extreme—commodity CPUs rather than 512 GPUs—<strong>C.A.T.S.</strong> and <strong>D.O.G.S.</strong> converge on the same structural separation: <strong>RAG, Retrieval-Augmented In-Context Learning (RA-ICL), and deterministic local tools as the default Tier-1 layer</strong>, with optional LoRA adapters reserved strictly for narrow specialist tasks.
+                </p>
+
+                <!-- Action Links -->
+                <div class="my-8 p-5 rounded-xl border hairline surface-box font-sans flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="text-center sm:text-left">
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B84A27]">From Evidence to Implementation</p>
+                        <p class="font-serif text-sm sm:text-base mt-0.5" style="color: var(--text-secondary);">Inspect the philosophy, concrete software architecture, or runnable open-source codebase.</p>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-2 shrink-0 text-xs font-medium">
+                        <a href="philosophy-driven-mission.html" class="px-3.5 py-2 rounded-lg border hairline elevated-card hover:border-[#B84A27] transition-colors">Philosophy &rarr;</a>
+                        <a href="system-design.html" class="px-3.5 py-2 rounded-lg border hairline elevated-card hover:border-[#B84A27] transition-colors">System Design &rarr;</a>
+                        <a href="https://github.com/Project-Prometheus-Framework" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-lg bg-[#B84A27] text-white hover:opacity-90 transition-opacity">GitHub Code &nearr;</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Colophon Ornament -->
+            <div class="pt-4 pb-2 flex items-center justify-center gap-3 text-[#B84A27]" aria-hidden="true">
+                <span class="w-8 h-px bg-current opacity-40"></span>
+                <span class="font-display text-lg">❖</span>
+                <span class="w-8 h-px bg-current opacity-40"></span>
+            </div>
+        </article>
+
+        <!-- Interactive Companion Dossier -->
+        <aside class="mt-14 pt-12 border-t hairline space-y-16">
+            
+            <!-- Part I: Interactive Empirical Matrix -->
+            <section aria-labelledby="matrix-heading">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                    <div>
+                        <p class="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A27] mb-1.5">Companion Dossier • Part I</p>
+                        <h3 id="matrix-heading" class="font-display text-3xl sm:text-4xl font-semibold">Empirical Findings &amp; Architectural Mapping</h3>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 font-sans text-xs">
+                        <button type="button" onclick="filterEvidence('all')" class="ev-filter px-3 py-1.5 rounded-full border hairline font-medium cursor-pointer transition-all" data-filter="all">All Evidence</button>
+                        <button type="button" onclick="filterEvidence('access')" class="ev-filter px-3 py-1.5 rounded-full border hairline font-medium cursor-pointer transition-all" data-filter="access">Global Access</button>
+                        <button type="button" onclick="filterEvidence('agency')" class="ev-filter px-3 py-1.5 rounded-full border hairline font-medium cursor-pointer transition-all" data-filter="agency">Tokens &amp; Agency</button>
+                        <button type="button" onclick="filterEvidence('validation')" class="ev-filter px-3 py-1.5 rounded-full border hairline font-medium cursor-pointer transition-all" data-filter="validation">Systems Validation</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5" id="evidence-grid">
+                    <!-- Card 1 -->
+                    <div class="ev-card p-5 sm:p-6 rounded-xl border hairline surface-box" data-category="access">
+                        <span class="inline-block font-sans text-[11px] font-semibold uppercase tracking-widest text-[#B84A27] mb-3">01 • Connectivity &amp; Affordability</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:border-r hairline sm:pr-4">
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">Global Telemetry (ATLAS 2.0 / WB)</p>
+                                <p class="font-serif text-sm sm:text-base leading-relaxed">26&times; reach gap vs. 1.3&times; depth; 72% offline in low-adoption nations; mobile data 7% of income; “small AI” prioritized.</p>
+                            </div>
+                            <div>
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">Project Prometheus Framework</p>
+                                <p class="font-serif text-sm sm:text-base leading-relaxed">100% offline CPU execution on ordinary or refurbished laptops (which drive 4&times; more work use than phones) at zero fee.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="ev-card p-5 sm:p-6 rounded-xl border hairline surface-box" data-category="access">
+                        <span class="inline-block font-sans text-[11px] font-semibold uppercase tracking-widest text-[#B84A27] mb-3">02 • Tutoring &amp; AI Literacy</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:border-r hairline sm:pr-4">
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">Global Demand (ATLAS 2.0 / WEF)</p>
+                                <p class="font-serif text-sm sm:text-base leading-relaxed">&gt;70% self-directed adult learning (languages 17%, math 24%); AI literacy #1 skill (53%), ~7-hr beginner rung.</p>
+                            </div>
+                            <div>
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">C.A.T.S. Character Studio</p>
+                                <p class="font-serif text-sm sm:text-base leading-relaxed">Local domain tutors shaped by teachers without fine-tuning, plus integrated language diagnostics &amp; glass-box lessons.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="ev-card p-5 sm:p-6 rounded-xl border hairline surface-box" data-category="agency">
+                        <span class="inline-block font-sans text-[11px] font-semibold uppercase tracking-widest text-[#B84A27] mb-3">03 • Token Bloat &amp; Skill Erosion</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:border-r hairline sm:pr-4">
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">Cloud Agents (OpenAI / Anthropic / WEF)</p>
+                                <p class="font-serif text-sm sm:text-base leading-relaxed">76% agentic tokens, up to 259&times; multiplier, 500&times; water spike, &minus;20% CS enrollment, 53% observe skill erosion.</p>
+                            </div>
+                            <div>
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">Glass-Box &amp; D.O.G.S. Controls</p>
+                                <p class="font-serif text-sm sm:text-base leading-relaxed">Exposes KV cache hits &amp; retrieval provenance in C.A.T.S.; keeps D.O.G.S. tool-chains deterministic and human-reviewed.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 4 -->
+                    <div class="ev-card p-5 sm:p-6 rounded-xl border hairline surface-box" data-category="validation">
+                        <span class="inline-block font-sans text-[11px] font-semibold uppercase tracking-widest text-[#B84A27] mb-3">04 • Retrieval &amp; Model Churn</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:border-r hairline sm:pr-4">
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">OpenRouter &amp; Bloomberg Arc</p>
+                                <p class="font-serif text-sm sm:text-base leading-relaxed">82% traffic &lt;90 days old; 8&times; KV cache-miss penalty; 50.6B BloombergGPT shelved for live RAG + citations + BQL tools.</p>
+                            </div>
+                            <div>
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">3K Buffer &amp; 3-Tier Stack</p>
+                                <p class="font-serif text-sm sm:text-base leading-relaxed">Swappable GGUF models; RAG + RA-ICL + deterministic tools default (Tier 1), optional LoRA (Tier 2), ~3K KV-pinned window.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Part II: Interactive Cited Reports & Studies Index -->
+            <section id="references" aria-labelledby="sources-heading">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+                    <div>
+                        <p class="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A27] mb-1.5">Companion Dossier • Part II</p>
+                        <h3 id="sources-heading" class="font-display text-3xl sm:text-4xl font-semibold">Cited Studies &amp; Primary Data Index</h3>
+                        <p class="font-serif text-sm sm:text-base mt-1" style="color: var(--text-secondary);">
+                            Select any source group below to highlight its empirical findings inside the essay above.
+                        </p>
+                    </div>
+                    <button type="button" id="clear-highlight-btn" onclick="clearHighlight()" class="hidden self-start sm:self-auto px-3 py-1.5 rounded-lg border hairline text-xs font-sans uppercase tracking-wider hover:border-[#B84A27] transition-colors cursor-pointer">
+                        Clear Highlight
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mb-8">
+                    <button type="button" onclick="highlightSource('google', this)" class="source-card text-left p-4 rounded-xl border hairline elevated-card hover:border-[#B84A27] focus:outline-none cursor-pointer">
+                        <div class="flex items-baseline justify-between gap-2 mb-1">
+                            <span class="font-display font-bold text-lg">Google ATLAS 2.0</span>
+                            <span class="font-sans text-[11px] text-[#B84A27] font-medium">Dec 15, 2026</span>
+                        </div>
+                        <p class="font-serif italic text-sm mb-2" style="color: var(--text-secondary);">60M Interactions • 151 Countries</p>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">26&times; reach gap, 72% offline, 70% self-directed learning, and 73% structured work concentrations.</p>
+                    </button>
+
+                    <button type="button" onclick="highlightSource('worldbank', this)" class="source-card text-left p-4 rounded-xl border hairline elevated-card hover:border-[#B84A27] focus:outline-none cursor-pointer">
+                        <div class="flex items-baseline justify-between gap-2 mb-1">
+                            <span class="font-display font-bold text-lg">World Bank Group</span>
+                            <span class="font-sans text-[11px] text-[#B84A27] font-medium">Sept–Oct 2026</span>
+                        </div>
+                        <p class="font-serif italic text-sm mb-2" style="color: var(--text-secondary);">WDR 2026 &amp; @A Billion</p>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">“Adopt, Adapt, then Advance” and Pillar 4 prioritizing “small AI” on low-connectivity devices.</p>
+                    </button>
+
+                    <button type="button" onclick="highlightSource('wef', this)" class="source-card text-left p-4 rounded-xl border hairline elevated-card hover:border-[#B84A27] focus:outline-none cursor-pointer">
+                        <div class="flex items-baseline justify-between gap-2 mb-1">
+                            <span class="font-display font-bold text-lg">World Economic Forum</span>
+                            <span class="font-sans text-[11px] text-[#B84A27] font-medium">Dec 2026</span>
+                        </div>
+                        <p class="font-serif italic text-sm mb-2" style="color: var(--text-secondary);">Future of Jobs Report 2027</p>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">AI literacy #1 skill (53%), ~7-hr beginner rung, 1 in 7 unreached, 53% skill erosion observed.</p>
+                    </button>
+
+                    <button type="button" onclick="highlightSource('openai', this)" class="source-card text-left p-4 rounded-xl border hairline elevated-card hover:border-[#B84A27] focus:outline-none cursor-pointer">
+                        <div class="flex items-baseline justify-between gap-2 mb-1">
+                            <span class="font-display font-bold text-lg">OpenAI Reports</span>
+                            <span class="font-sans text-[11px] text-[#B84A27] font-medium">Dec 15 &amp; 17, 2026</span>
+                        </div>
+                        <p class="font-serif italic text-sm mb-2" style="color: var(--text-secondary);">Enterprise &amp; PBC Impact</p>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">76% agentic token share, 8.1&times;–259&times; multipliers, and 500&times; water jump on heaviest 10% queries.</p>
+                    </button>
+
+                    <button type="button" onclick="highlightSource('anthropic', this)" class="source-card text-left p-4 rounded-xl border hairline elevated-card hover:border-[#B84A27] focus:outline-none cursor-pointer">
+                        <div class="flex items-baseline justify-between gap-2 mb-1">
+                            <span class="font-display font-bold text-lg">Anthropic Economics</span>
+                            <span class="font-sans text-[11px] text-[#B84A27] font-medium">Dec 15, 2026</span>
+                        </div>
+                        <p class="font-serif italic text-sm mb-2" style="color: var(--text-secondary);">Undercurrents Report</p>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">44%–50.8% solo task expectation, falling labor share (52.8%), and &minus;20% CS enrollment.</p>
+                    </button>
+
+                    <button type="button" onclick="highlightSource('a16z', this)" class="source-card text-left p-4 rounded-xl border hairline elevated-card hover:border-[#B84A27] focus:outline-none cursor-pointer">
+                        <div class="flex items-baseline justify-between gap-2 mb-1">
+                            <span class="font-display font-bold text-lg">a16z Frontier</span>
+                            <span class="font-sans text-[11px] text-[#B84A27] font-medium">Dec 16–17, 2026</span>
+                        </div>
+                        <p class="font-serif italic text-sm mb-2" style="color: var(--text-secondary);">Big Ideas 2027</p>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Forecasts relaxing human ergonomics and shifting toward agent-directed human objectives.</p>
+                    </button>
+
+                    <button type="button" onclick="highlightSource('openrouter', this)" class="source-card text-left p-4 rounded-xl border hairline elevated-card hover:border-[#B84A27] focus:outline-none cursor-pointer">
+                        <div class="flex items-baseline justify-between gap-2 mb-1">
+                            <span class="font-display font-bold text-lg">OpenRouter Telemetry</span>
+                            <span class="font-sans text-[11px] text-[#B84A27] font-medium">Dec 8, 2026</span>
+                        </div>
+                        <p class="font-serif italic text-sm mb-2" style="color: var(--text-secondary);">State of AI 2026 (3.13Q Tokens)</p>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">86.2K agent bloat vs. 3.5K human avg, 8&times; KV-cache miss penalty, 82% model churn, 4% residency.</p>
+                    </button>
+
+                    <button type="button" onclick="highlightSource('bloomberg', this)" class="source-card text-left p-4 rounded-xl border hairline elevated-card hover:border-[#B84A27] focus:outline-none cursor-pointer">
+                        <div class="flex items-baseline justify-between gap-2 mb-1">
+                            <span class="font-display font-bold text-lg">BloombergGPT &rarr; ASKB</span>
+                            <span class="font-sans text-[11px] text-[#B84A27] font-medium">2023–2026</span>
+                        </div>
+                        <p class="font-serif italic text-sm mb-2" style="color: var(--text-secondary);">Enterprise Retrieval Pivot</p>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">50.6B custom LLM shelved; live ASKB routes models with RAG, citations, and deterministic BQL.</p>
+                    </button>
+
+                    <button type="button" onclick="highlightSource('ovadia', this)" class="source-card text-left p-4 rounded-xl border hairline elevated-card hover:border-[#B84A27] focus:outline-none cursor-pointer">
+                        <div class="flex items-baseline justify-between gap-2 mb-1">
+                            <span class="font-display font-bold text-lg">Ovadia et al. &amp; llama.cpp</span>
+                            <span class="font-sans text-[11px] text-[#B84A27] font-medium">2024–2026</span>
+                        </div>
+                        <p class="font-serif italic text-sm mb-2" style="color: var(--text-secondary);">EMNLP 2024 &amp; v1.0.0 Runtime</p>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">RAG beats unsupervised fine-tuning on facts; stable GGUF CPU runtime with KV caching &amp; LoRA.</p>
+                    </button>
+                </div>
+
+                <!-- Full Numbered Bibliography -->
+                <div class="p-5 sm:p-6 rounded-xl border hairline surface-box font-sans text-xs sm:text-[13px] leading-relaxed" style="color: var(--text-secondary);">
+                    <p class="font-semibold uppercase tracking-[0.16em] text-[#B84A27] mb-3">References</p>
+                    <ol class="space-y-2 list-none">
+                        <li id="ref-1"><strong>[1]</strong> Abi-Rafeh, R., Iscenko, Z., Manyika, J., et al. (Dec 15, 2026). <em>Findings from Google’s AI &amp; Economy ATLAS 2.0</em>. <a href="https://arxiv.org/abs/2612.24667" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#B84A27]">arXiv:2612.24667v1</a>.</li>
+                        <li id="ref-2"><strong>[2]</strong> World Bank (Sept 2026). <em>World Development Report 2026: The Promise of Artificial Intelligence</em>.</li>
+                        <li id="ref-3"><strong>[3]</strong> World Bank Group (Oct 2026). <em>@A Billion: Reaching One Billion People through Digital Access and Services by 2030</em>.</li>
+                        <li id="ref-4"><strong>[4]</strong> World Economic Forum (Dec 2–3, 2026). <em>The Future of Jobs Report 2027</em> (6th ed.). <a href="https://www.weforum.org/publications/the-future-of-jobs-report-2027" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#B84A27]">weforum.org</a>.</li>
+                        <li id="ref-5"><strong>[5]</strong> OpenAI (Dec 15, 2026). <em>AI use is accelerating. So is the gap between companies</em>.</li>
+                        <li id="ref-6"><strong>[6]</strong> OpenAI Group PBC (Dec 17, 2026). <em>Public Benefit Impact Report 2026</em> (incl. Dec 9 energy/water disclosure).</li>
+                        <li id="ref-7"><strong>[7]</strong> Anthropic Economics Team (Dec 15, 2026). <em>Anthropic Economic Index report: Undercurrents</em>.</li>
+                        <li id="ref-8"><strong>[8]</strong> Andreessen Horowitz / a16z Frontier (Dec 16–17, 2026). <em>Big Ideas 2027: Parts 1 &amp; 2</em>.</li>
+                        <li id="ref-9"><strong>[9]</strong> OpenRouter (Walker, P., Dec 8, 2026). <em>State of AI 2026</em>. <a href="https://openrouter.ai/state-of-ai/2026" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#B84A27]">openrouter.ai/state-of-ai/2026</a>.</li>
+                        <li id="ref-10"><strong>[10]</strong> Gerganov, G., &amp; ggml-org (Nov 13, 2026). <em>llama.cpp v1.0.0: LLM Inference in C/C++</em>.</li>
+                        <li id="ref-11"><strong>[11]</strong> Wu, S., et al. (2023). <em>BloombergGPT: A Large Language Model for Finance</em>. <a href="https://arxiv.org/abs/2303.17564" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#B84A27]">arXiv:2303.17564</a>.</li>
+                        <li id="ref-12"><strong>[12]</strong> Li, X., et al. (2023). <em>Are ChatGPT and GPT-4 General-Purpose Solvers for Financial Text Analytics?</em> <a href="https://arxiv.org/abs/2305.05862" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#B84A27]">arXiv:2305.05862v2</a>.</li>
+                        <li id="ref-13"><strong>[13]</strong> Bloomberg L.P. (2023–2026). Barlow, W. (<em>A-Team Insight</em>, Apr 2026; <em>Hedge Fund Alpha</em>, Oct 2026); Edwards, S. (<em>Fortune</em>, 2026); Rosenberg, D. (<em>TWIML</em>); ACL 2026 Release (July 2, 2026).</li>
+                        <li id="ref-14"><strong>[14]</strong> Ovadia, O., et al. (2024). <em>Fine-Tuning or Retrieval? Comparing Knowledge Injection in LLMs</em>. EMNLP 2024 (<a href="https://arxiv.org/abs/2312.05934" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#B84A27]">arXiv:2312.05934</a>).</li>
+                    </ol>
+                </div>
+            </section>
+        </aside>
+    </main>
+
+    <!-- Editorial Footer with Org Links -->
+    <footer class="border-t hairline py-10 px-5 text-center surface-box">
+        <p class="font-display font-bold tracking-[0.2em] text-sm uppercase">PROJECT PROMETHEUS FRAMEWORK</p>
+        <p class="font-serif italic text-xs sm:text-sm mt-1.5" style="color: var(--text-muted);">
+            Data-Driven Mission &amp; Technical Validation &bull; Authored by FJ
+        </p>
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs font-sans" style="color: var(--text-secondary);">
+            <a href="index.html" class="hover:text-[#B84A27] transition-colors">Organization Index</a>
+            <span aria-hidden="true">&bull;</span>
+            <a href="philosophy-driven-mission.html" class="hover:text-[#B84A27] transition-colors">Philosophy-Driven Mission</a>
+            <span aria-hidden="true">&bull;</span>
+            <a href="system-design.html" class="hover:text-[#B84A27] transition-colors">System Design</a>
+            <span aria-hidden="true">&bull;</span>
+            <a href="https://github.com/Project-Prometheus-Framework" target="_blank" rel="noopener noreferrer" class="hover:text-[#B84A27] transition-colors">GitHub &nearr;</a>
+            <span aria-hidden="true">&bull;</span>
+            <a href="https://huggingface.co/Project-Prometheus-Framework" target="_blank" rel="noopener noreferrer" class="hover:text-[#B84A27] transition-colors">Hugging Face &nearr;</a>
+        </div>
+    </footer>
+
+    <script>
+        function updateReadingProgress() {
+            const article = document.getElementById('essay-body');
+            const progressBar = document.getElementById('reading-progress');
+            if (!article || !progressBar) return;
+
+            const rect = article.getBoundingClientRect();
+            const windowHeight = window.innerHeight;
+            const totalScrollable = rect.height - windowHeight * 0.5;
+            const scrolled = -rect.top + windowHeight * 0.25;
+
+            let pct = (scrolled / Math.max(totalScrollable, 1)) * 100;
+            pct = Math.max(0, Math.min(100, pct));
+            progressBar.style.width = pct.toFixed(1) + '%';
+        }
+        window.addEventListener('scroll', updateReadingProgress, { passive: true });
+        window.addEventListener('resize', updateReadingProgress);
+
+        function setTheme(theme) {
+            if (theme === 'parchment') {
+                document.documentElement.removeAttribute('data-theme');
+            } else {
+                document.documentElement.setAttribute('data-theme', theme);
+            }
+
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.style.backgroundColor = 'transparent';
+                btn.style.color = 'var(--text-secondary)';
+            });
+
+            const activeBtn = document.getElementById('btn-theme-' + theme);
+            if (activeBtn) {
+                activeBtn.style.backgroundColor = 'var(--accent-ember)';
+                activeBtn.style.color = '#FFFFFF';
+            }
+        }
+
+        const fontSizes = {
+            small: '1.05rem',
+            default: '1.1875rem',
+            large: '1.34rem'
+        };
+
+        function setFontSize(sizeKey) {
+            document.documentElement.style.setProperty('--essay-font-size', fontSizes[sizeKey] || fontSizes.default);
+
+            document.querySelectorAll('.size-btn').forEach(btn => {
+                btn.style.backgroundColor = 'transparent';
+                btn.style.color = 'var(--text-secondary)';
+            });
+
+            const activeBtn = document.getElementById('btn-size-' + sizeKey);
+            if (activeBtn) {
+                activeBtn.style.backgroundColor = 'var(--accent-ember)';
+                activeBtn.style.color = '#FFFFFF';
+            }
+        }
+
+        function filterEvidence(category) {
+            document.querySelectorAll('.ev-filter').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.style.backgroundColor = 'var(--accent-ember)';
+                    btn.style.color = '#FFFFFF';
+                    btn.style.borderColor = 'var(--accent-ember)';
+                } else {
+                    btn.style.backgroundColor = 'transparent';
+                    btn.style.color = 'var(--text-secondary)';
+                    btn.style.borderColor = 'var(--border-hairline)';
+                }
+            });
+
+            document.querySelectorAll('.ev-card').forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        let activeSource = null;
+
+        function highlightSource(sourceId, cardEl) {
+            if (activeSource === sourceId) {
+                clearHighlight();
+                return;
+            }
+
+            clearHighlight();
+            activeSource = sourceId;
+
+            cardEl.style.borderColor = 'var(--accent-ember)';
+            cardEl.style.backgroundColor = 'var(--accent-ember-soft)';
+
+            // Highlight matching spans (note: ovadia card highlights both ovadia & llamacpp)
+            let selector = `.cite-mention[data-source="${sourceId}"]`;
+            if (sourceId === 'ovadia') {
+                selector = `.cite-mention[data-source="ovadia"], .cite-mention[data-source="llamacpp"]`;
+            }
+
+            const mentions = document.querySelectorAll(selector);
+            mentions.forEach(el => el.classList.add('is-highlighted'));
+
+            const clearBtn = document.getElementById('clear-highlight-btn');
+            if (clearBtn) clearBtn.classList.remove('hidden');
+
+            if (mentions.length > 0) {
+                mentions[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function clearHighlight() {
+            activeSource = null;
+            document.querySelectorAll('.cite-mention.is-highlighted').forEach(el => {
+                el.classList.remove('is-highlighted');
+            });
+            document.querySelectorAll('.source-card').forEach(card => {
+                card.style.borderColor = '';
+                card.style.backgroundColor = '';
+            });
+            const clearBtn = document.getElementById('clear-highlight-btn');
+            if (clearBtn) clearBtn.classList.add('hidden');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setTheme('parchment');
+            setFontSize('default');
+            filterEvidence('all');
+            updateReadingProgress();
+        });
+    </script>
+</body>
+</html>

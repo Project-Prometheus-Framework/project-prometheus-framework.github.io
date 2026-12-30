@@ -1,0 +1,42 @@
+[
+  {
+    "title": "The Return of Prometheus",
+    "subtitle": "What Romanticism’s revolt against pure calculation reveals about owned, human-centered AI software.",
+    "category": "philosophy",
+    "categoryLabel": "Philosophy",
+    "date": "2026-12-30",
+    "readTime": "6 min read",
+    "url": "philosophy-driven-mission.html",
+    "pinned": true
+  },
+  {
+    "title": "The Empirical Case for Small, Local Harnesses",
+    "subtitle": "Global access telemetry (ATLAS 2.0, World Bank), token economics (OpenAI, OpenRouter), workforce shifts, and Bloomberg’s retrieval pivot.",
+    "category": "data",
+    "categoryLabel": "Data & Evidence",
+    "date": "2026-12-30",
+    "readTime": "7 min read",
+    "url": "data-driven-mission.html",
+    "pinned": true
+  },
+  {
+    "title": "Inside C.A.T.S.: Engineering a Real-Time Local Tutor",
+    "subtitle": "Stateful synchronous CPU tutoring: 3K→1.5K half-cut eviction, dual Q+A CTX vs. HST gating, local speech (cats-voice), and Tri-Path tools (Character_Builder, system_ANALYSIS, Knowledge_LIVE).",
+    "category": "architecture",
+    "categoryLabel": "System Design",
+    "date": "2026-12-30",
+    "readTime": "8 min read",
+    "url": "system-design.html#cats",
+    "pinned": true
+  },
+  {
+    "title": "Inside D.O.G.S.: Modular Local Pipelines & Direct Inquiry",
+    "subtitle": "Stateless asynchronous CPU execution: compact envelopes, Plan→Verify tool chaining, native-token map-reduce summarization, and tri-collection document RAG / RA-ICL.",
+    "category": "architecture",
+    "categoryLabel": "System Design",
+    "date": "2026-12-30",
+    "readTime": "8 min read",
+    "url": "system-design.html#dogs",
+    "pinned": true
+  }
+]

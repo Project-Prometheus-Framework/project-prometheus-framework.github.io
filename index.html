@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="FJ">
+    <title>Project Prometheus Framework — Open-Source Local AI</title>
+    <meta name="description" content="Building a fully local, offline, CPU-optimized, model-agnostic harness so that anyone can have direct, self-reliant access to full-stack AI technology on hardware they already own—demystifying LLM fundamentals without token fees, GPU upgrades, data harvesting, or data-center energy waste.">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Editorial Google Fonts matching all site pages -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        serif: ['"Source Serif 4"', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg-page: #F6F1E7;
+            --bg-surface: #EFE8D8;
+            --bg-elevated: #FAF6EE;
+            --text-primary: #1F1C18;
+            --text-secondary: #585046;
+            --text-muted: #7C7265;
+            --border-hairline: #D8CFC0;
+            --accent-ember: #B84A27;
+            --accent-ember-soft: rgba(184, 74, 39, 0.14);
+            --highlight-bg: rgba(184, 74, 39, 0.22);
+            --header-glass: rgba(246, 241, 231, 0.92);
+        }
+
+        [data-theme="paper"] {
+            --bg-page: #FFFFFF;
+            --bg-surface: #F7F7F5;
+            --bg-elevated: #FFFFFF;
+            --text-primary: #141413;
+            --text-secondary: #4A4A46;
+            --text-muted: #73736E;
+            --border-hairline: #E2E2DD;
+            --accent-ember: #B84A27;
+            --accent-ember-soft: rgba(184, 74, 39, 0.1);
+            --highlight-bg: rgba(184, 74, 39, 0.18);
+            --header-glass: rgba(255, 255, 255, 0.92);
+        }
+
+        [data-theme="nocturne"] {
+            --bg-page: #141413;
+            --bg-surface: #1E1D1B;
+            --bg-elevated: #242320;
+            --text-primary: #EAE5DC;
+            --text-secondary: #B5ADA0;
+            --text-muted: #888075;
+            --border-hairline: #312E2A;
+            --accent-ember: #E06D44;
+            --accent-ember-soft: rgba(224, 109, 68, 0.16);
+            --highlight-bg: rgba(224, 109, 68, 0.28);
+            --header-glass: rgba(20, 20, 19, 0.92);
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            transition: background-color 0.35s ease, color 0.35s ease;
+            overflow-x: hidden;
+        }
+
+        ::selection {
+            background-color: var(--highlight-bg);
+        }
+
+        .surface-box {
+            background-color: var(--bg-surface);
+            border-color: var(--border-hairline);
+            transition: background-color 0.35s ease, border-color 0.35s ease;
+        }
+
+        .elevated-card {
+            background-color: var(--bg-elevated);
+            border-color: var(--border-hairline);
+            transition: all 0.25s ease;
+        }
+
+        .hairline { border-color: var(--border-hairline); }
+
+        /* Theme-aware Accent Utilities (adapts automatically in Nocturne) */
+        .text-ember { color: var(--accent-ember); }
+        .bg-ember { background-color: var(--accent-ember); }
+        .bg-ember-soft { background-color: var(--accent-ember-soft); }
+        .border-ember { border-color: var(--accent-ember); }
+        .hover-text-ember:hover { color: var(--accent-ember); }
+        .hover-border-ember:hover { border-color: var(--accent-ember); }
+        .group:hover .group-hover-text-ember { color: var(--accent-ember); }
+
+        .code-inline {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.84em;
+            background-color: var(--accent-ember-soft);
+            padding: 0.1rem 0.35rem;
+            border-radius: 4px;
+            color: var(--text-primary);
+        }
+
+        .sticky-bar {
+            background-color: var(--header-glass);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-color: var(--border-hairline);
+        }
+
+        .pillar-btn.is-active {
+            background-color: var(--accent-ember);
+            color: #FFFFFF;
+            border-color: var(--accent-ember);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Sticky Utility Header -->
+    <header class="sticky top-0 z-50 sticky-bar border-b transition-colors duration-300">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <a href="index.html" class="flex items-center gap-2.5 group focus:outline-none min-w-0">
+                    <span class="w-2 h-2 rounded-full bg-ember inline-block shrink-0"></span>
+                    <span class="font-display font-bold tracking-[0.14em] text-sm sm:text-base uppercase truncate">Project Prometheus Framework</span>
+                </a>
+                <nav aria-label="Primary pages" class="hidden md:flex items-center gap-4 ml-4 pl-4 border-l hairline text-xs font-sans shrink-0" style="color: var(--text-secondary);">
+                    <a href="index.html" class="text-ember font-semibold">Index</a>
+                    <a href="philosophy-driven-mission.html" class="hover-text-ember transition-colors">Philosophy</a>
+                    <a href="data-driven-mission.html" class="hover-text-ember transition-colors">Data Evidence</a>
+                    <a href="system-design.html" class="hover-text-ember transition-colors">System Design</a>
+                </nav>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <div role="group" aria-label="Reading theme" class="flex items-center p-0.5 rounded-lg border hairline surface-box text-xs font-sans">
+                    <button type="button" onclick="setTheme('parchment')" id="btn-theme-parchment" class="theme-btn px-2.5 py-1.5 rounded-md font-medium transition-all cursor-pointer">Parchment</button>
+                    <button type="button" onclick="setTheme('paper')" id="btn-theme-paper" class="theme-btn px-2.5 py-1.5 rounded-md font-medium transition-all cursor-pointer">Paper</button>
+                    <button type="button" onclick="setTheme('nocturne')" id="btn-theme-nocturne" class="theme-btn px-2.5 py-1.5 rounded-md font-medium transition-all cursor-pointer">Nocturne</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Masthead -->
+    <section class="max-w-5xl mx-auto px-5 sm:px-8 pt-16 sm:pt-24 pb-14 text-center border-b hairline">
+        <p class="font-sans text-[11px] sm:text-xs font-semibold tracking-[0.22em] uppercase text-ember mb-4">
+            OPEN-SOURCE &bull; LOCAL &bull; OFFLINE &bull; CPU-OPTIMIZED
+        </p>
+
+        <h1 class="font-display font-semibold text-4xl sm:text-6xl lg:text-[4.5rem] leading-[1.04] tracking-tight max-w-4xl mx-auto mb-6">
+            Project Prometheus Framework
+        </h1>
+
+        <!-- Mission Statement -->
+        <p class="font-serif italic text-lg sm:text-2xl leading-relaxed max-w-3xl mx-auto mb-8" style="color: var(--text-secondary);">
+            Building a fully local, offline, CPU-optimized, model-agnostic harness so that anyone can have direct, self-reliant access to full-stack AI technology on hardware they already own—demystifying LLM fundamentals without token fees, GPU upgrades, data harvesting, or data-center energy waste.
+        </p>
+
+        <!-- Primary Actions (Organization Pages Only) -->
+        <div class="flex flex-wrap items-center justify-center gap-3 font-sans text-xs sm:text-sm font-medium">
+            <a href="https://github.com/Project-Prometheus-Framework" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-lg bg-ember text-white hover:opacity-90 transition-opacity">
+                Explore GitHub Organization &nearr;
+            </a>
+            <a href="https://huggingface.co/Project-Prometheus-Framework" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-lg border hairline elevated-card hover-border-ember transition-colors">
+                Hugging Face Assets &nearr;
+            </a>
+            <a href="#archive" class="px-5 py-2.5 rounded-lg border hairline surface-box hover-border-ember transition-colors">
+                Browse Articles &amp; Guides &darr;
+            </a>
+        </div>
+
+        <!-- Metadata Line (FJ pure text, zero links) -->
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3 text-xs font-sans tracking-wider uppercase" style="color: var(--text-muted);">
+            <span>Created by <strong class="font-semibold text-[var(--text-primary)]">FJ</strong></span>
+            <span aria-hidden="true">&bull;</span>
+            <span>Open-Source Commons</span>
+            <span aria-hidden="true">&bull;</span>
+            <span>100% Offline by Default</span>
+        </div>
+    </section>
+
+    <main class="max-w-5xl mx-auto px-5 sm:px-8 py-14 sm:py-16 space-y-20">
+
+        <!-- 1. Three Pinned Foundational Documents -->
+        <section aria-labelledby="pillars-heading">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="h-px flex-1 hairline border-t"></div>
+                <span class="text-ember text-xs font-sans font-semibold tracking-[0.2em] uppercase">Core Foundations</span>
+                <div class="h-px flex-1 hairline border-t"></div>
+            </div>
+            <h2 id="pillars-heading" class="font-display font-semibold text-3xl sm:text-4xl text-center mb-8">Mission, Data &amp; Design</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- Card 1: Philosophy -->
+                <a href="philosophy-driven-mission.html" class="group flex flex-col justify-between p-6 rounded-xl border hairline elevated-card hover-border-ember transition-all">
+                    <div>
+                        <span class="font-sans text-[11px] font-semibold uppercase tracking-[0.16em] text-ember block mb-2">01 &bull; Philosophy-Driven Mission</span>
+                        <h3 class="font-display font-bold text-2xl sm:text-[1.7rem] leading-tight mb-3 group-hover-text-ember transition-colors">
+                            The Return of Prometheus
+                        </h3>
+                        <p class="font-serif text-sm sm:text-[0.96rem] leading-relaxed mb-5" style="color: var(--text-secondary);">
+                            What Romanticism&rsquo;s revolt against pure calculation and industrial uniformity reveals about AI—bridging Goethe, Ruskin, and Shelley to owned local software.
+                        </p>
+                    </div>
+                    <span class="font-sans text-xs font-semibold uppercase tracking-wider text-ember">Read Essay &rarr;</span>
+                </a>
+
+                <!-- Card 2: Data Evidence -->
+                <a href="data-driven-mission.html" class="group flex flex-col justify-between p-6 rounded-xl border hairline elevated-card hover-border-ember transition-all">
+                    <div>
+                        <span class="font-sans text-[11px] font-semibold uppercase tracking-[0.16em] text-ember block mb-2">02 &bull; Data-Driven Mission</span>
+                        <h3 class="font-display font-bold text-2xl sm:text-[1.7rem] leading-tight mb-3 group-hover-text-ember transition-colors">
+                            The Empirical Case for Small, Local Harnesses
+                        </h3>
+                        <p class="font-serif text-sm sm:text-[0.96rem] leading-relaxed mb-5" style="color: var(--text-secondary);">
+                            Global access telemetry (Google <em>ATLAS 2.0</em>, World Bank), token economics (OpenAI, OpenRouter), skill-erosion warnings, and Bloomberg&rsquo;s retrieval pivot.
+                        </p>
+                    </div>
+                    <span class="font-sans text-xs font-semibold uppercase tracking-wider text-ember">Read Report &rarr;</span>
+                </a>
+
+                <!-- Card 3: System Design -->
+                <a href="system-design.html" class="group flex flex-col justify-between p-6 rounded-xl border hairline elevated-card hover-border-ember transition-all">
+                    <div>
+                        <span class="font-sans text-[11px] font-semibold uppercase tracking-[0.16em] text-ember block mb-2">03 &bull; System Design</span>
+                        <h3 class="font-display font-bold text-2xl sm:text-[1.7rem] leading-tight mb-3 group-hover-text-ember transition-colors">
+                            Inside C.A.T.S. &amp; D.O.G.S.
+                        </h3>
+                        <p class="font-serif text-sm sm:text-[0.96rem] leading-relaxed mb-5" style="color: var(--text-secondary);">
+                            Unified CPU blueprints: stateful tutoring (3K&rarr;1.5K eviction, <code class="code-inline">CTX/HST</code> gating, Tri-Path tools) and stateless pipelines (Plan&rarr;Verify chaining, map-reduce, tri-store RAG/RA-ICL).
+                        </p>
+                    </div>
+                    <span class="font-sans text-xs font-semibold uppercase tracking-wider text-ember">Read Specifications &rarr;</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- 2. Interactive P.R.O.M.E.T.H.E.U.S. Principles Explorer -->
+        <section aria-labelledby="acronym-heading" class="p-6 sm:p-8 rounded-2xl border hairline surface-box">
+            <div class="text-center mb-6">
+                <p class="font-sans text-[11px] font-semibold uppercase tracking-[0.18em] text-ember mb-1">Guiding Principles</p>
+                <h2 id="acronym-heading" class="font-display font-semibold text-2xl sm:text-3xl">Click Any Pillar of P.R.O.M.E.T.H.E.U.S.</h2>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2 mb-5" id="pillarButtons" role="tablist" aria-label="PROMETHEUS principles"></div>
+
+            <div id="pillarPanel" role="tabpanel" class="max-w-2xl mx-auto p-5 rounded-xl border hairline elevated-card text-center min-h-[104px] flex flex-col justify-center">
+                <p id="pillarTitle" class="font-display font-bold text-2xl text-ember mb-1"></p>
+                <p id="pillarDesc" class="font-serif text-sm sm:text-base leading-relaxed" style="color: var(--text-secondary);"></p>
+            </div>
+        </section>
+
+        <!-- 3. Codebases & Ecosystem Status -->
+        <section aria-labelledby="repos-heading">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="h-px flex-1 hairline border-t"></div>
+                <span class="text-ember text-xs font-sans font-semibold tracking-[0.2em] uppercase">Open-Source Ecosystem</span>
+                <div class="h-px flex-1 hairline border-t"></div>
+            </div>
+            <h2 id="repos-heading" class="font-display font-semibold text-3xl sm:text-4xl text-center mb-8">Codebases &amp; Shared Assets</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 font-sans">
+                <!-- C.A.T.S. Card -->
+                <div class="p-6 rounded-xl border hairline elevated-card flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="font-display font-bold text-2xl">C.A.T.S.</span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-ember-soft text-ember">Stateful Sync</span>
+                        </div>
+                        <p class="font-serif text-sm leading-relaxed mb-4" style="color: var(--text-secondary);">
+                            Interactive local domain tutor with bounded 3K&rarr;1.5K memory, transparent monitoring, local speech (<code class="code-inline">cats-voice</code>), <em>Character_Builder</em>, <em>system_ANALYSIS</em>, and <em>Knowledge_LIVE</em>.
+                        </p>
+                    </div>
+                    <div class="flex gap-3 text-xs font-semibold">
+                        <a href="system-design.html#cats" class="hover-text-ember transition-colors">System Design &rarr;</a>
+                        <a href="https://github.com/Project-Prometheus-Framework" target="_blank" rel="noopener noreferrer" class="text-ember hover:underline">GitHub &nearr;</a>
+                    </div>
+                </div>
+
+                <!-- D.O.G.S. Card -->
+                <div class="p-6 rounded-xl border hairline elevated-card flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="font-display font-bold text-2xl">D.O.G.S.</span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-ember-soft text-ember">Stateless Async</span>
+                        </div>
+                        <p class="font-serif text-sm leading-relaxed mb-4" style="color: var(--text-secondary);">
+                            Headless task engine uniting direct prompt inquiry, Plan&rarr;Verify tool chaining, native-token map-reduce summarization, and tri-collection document RAG &amp; RA-ICL.
+                        </p>
+                    </div>
+                    <div class="flex gap-3 text-xs font-semibold">
+                        <a href="system-design.html#dogs" class="hover-text-ember transition-colors">System Design &rarr;</a>
+                        <a href="https://github.com/Project-Prometheus-Framework" target="_blank" rel="noopener noreferrer" class="text-ember hover:underline">GitHub &nearr;</a>
+                    </div>
+                </div>
+
+                <!-- Hugging Face Card -->
+                <div class="p-6 rounded-xl border hairline elevated-card flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="font-display font-bold text-2xl">Hugging Face</span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border hairline" style="color: var(--text-secondary);">Assets &amp; Links</span>
+                        </div>
+                        <p class="font-serif text-sm leading-relaxed mb-4" style="color: var(--text-secondary);">
+                            Starter domain tutor packs, curated FAQ JSONs, local <code class="code-inline">.onnx</code> voices, LoRA adapters, and curated links to compatible third-party CPU-ready GGUF models (defaulting to Gemma 4 E2B / E4B).
+                        </p>
+                    </div>
+                    <div class="flex gap-3 text-xs font-semibold">
+                        <a href="https://huggingface.co/Project-Prometheus-Framework" target="_blank" rel="noopener noreferrer" class="text-ember hover:underline">Open Organization &nearr;</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Updatable Publications & Guides Archive (Powered by articles.json) -->
+        <section id="archive" aria-labelledby="archive-heading" class="scroll-mt-20">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                <div>
+                    <p class="font-sans text-[11px] font-semibold uppercase tracking-[0.18em] text-ember mb-1">Living Library</p>
+                    <h2 id="archive-heading" class="font-display font-semibold text-3xl sm:text-4xl">Articles, Reports &amp; AI Literacy Guides</h2>
+                </div>
+
+                <div class="flex flex-wrap gap-1.5 font-sans text-xs" role="group" aria-label="Filter articles">
+                    <button type="button" onclick="filterArticles('all')" class="art-filter px-3 py-1.5 rounded-full border hairline font-medium cursor-pointer transition-all" data-cat="all">All</button>
+                    <button type="button" onclick="filterArticles('philosophy')" class="art-filter px-3 py-1.5 rounded-full border hairline font-medium cursor-pointer transition-all" data-cat="philosophy">Philosophy</button>
+                    <button type="button" onclick="filterArticles('data')" class="art-filter px-3 py-1.5 rounded-full border hairline font-medium cursor-pointer transition-all" data-cat="data">Data &amp; Evidence</button>
+                    <button type="button" onclick="filterArticles('architecture')" class="art-filter px-3 py-1.5 rounded-full border hairline font-medium cursor-pointer transition-all" data-cat="architecture">System Design</button>
+                    <button type="button" onclick="filterArticles('guides')" class="art-filter px-3 py-1.5 rounded-full border hairline font-medium cursor-pointer transition-all" data-cat="guides">AI Literacy Guides</button>
+                </div>
+            </div>
+
+            <div id="articlesList" class="divide-y hairline border-y hairline"></div>
+            <p id="emptyArticlesMsg" class="hidden py-10 text-center font-serif italic text-base" style="color: var(--text-muted);">
+                No articles published in this category yet—new dispatches and guides will appear here as they are added to <code class="code-inline">articles.json</code>.
+            </p>
+        </section>
+
+    </main>
+
+    <!-- Footer (FJ pure text, zero links) -->
+    <footer class="border-t hairline py-10 px-5 text-center surface-box">
+        <p class="font-display font-bold tracking-[0.2em] text-sm uppercase">PROJECT PROMETHEUS FRAMEWORK</p>
+        <p class="font-serif italic text-xs sm:text-sm mt-1.5" style="color: var(--text-muted);">
+            Owned local software for learning, agency &amp; privacy &bull; Created by <strong class="font-semibold text-[var(--text-primary)]">FJ</strong>
+        </p>
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs font-sans" style="color: var(--text-secondary);">
+            <a href="philosophy-driven-mission.html" class="hover-text-ember transition-colors">Philosophy</a>
+            <span aria-hidden="true">&bull;</span>
+            <a href="data-driven-mission.html" class="hover-text-ember transition-colors">Data Evidence</a>
+            <span aria-hidden="true">&bull;</span>
+            <a href="system-design.html" class="hover-text-ember transition-colors">System Design</a>
+            <span aria-hidden="true">&bull;</span>
+            <a href="https://github.com/Project-Prometheus-Framework" target="_blank" rel="noopener noreferrer" class="hover-text-ember transition-colors">GitHub &nearr;</a>
+            <span aria-hidden="true">&bull;</span>
+            <a href="https://huggingface.co/Project-Prometheus-Framework" target="_blank" rel="noopener noreferrer" class="hover-text-ember transition-colors">Hugging Face &nearr;</a>
+        </div>
+    </footer>
+
+    <script>
+        // 1. Theme Switcher (Parchment, Paper, Nocturne) with localStorage persistence
+        function setTheme(theme) {
+            const validThemes = ['parchment', 'paper', 'nocturne'];
+            const chosen = validThemes.includes(theme) ? theme : 'parchment';
+            if (chosen === 'parchment') {
+                document.documentElement.removeAttribute('data-theme');
+            } else {
+                document.documentElement.setAttribute('data-theme', chosen);
+            }
+            try { localStorage.setItem('ppf-theme', chosen); } catch (_) {}
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.style.backgroundColor = 'transparent';
+                btn.style.color = 'var(--text-secondary)';
+            });
+            const activeBtn = document.getElementById('btn-theme-' + chosen);
+            if (activeBtn) {
+                activeBtn.style.backgroundColor = 'var(--accent-ember)';
+                activeBtn.style.color = '#FFFFFF';
+            }
+        }
+
+        // 2. Interactive P.R.O.M.E.T.H.E.U.S. Principles
+        const pillars = [
+            { l: 'P', t: 'Privacy-First', d: 'Operates entirely on localized, air-gapped hardware with zero mandatory external API calls or outbound telemetry.' },
+            { l: 'R', t: 'Resource-Optimized', d: 'Engineered for standard consumer-grade CPUs, removing the prerequisite for discrete GPUs or cloud clusters.' },
+            { l: 'O', t: 'Open-Source', d: 'Transparent code and open schemas inviting auditing, adaptation, and collaborative contribution worldwide.' },
+            { l: 'M', t: 'Model-Agnostic', d: 'Decoupled from any single lab or checkpoint; swap compatible GGUF models freely for domain or language fit.' },
+            { l: 'E', t: 'Energy-Saving', d: 'Runs on ambient, already-owned hardware instead of relying on centralized, high-consumption data centers.' },
+            { l: 'T', t: 'Token-Free', d: 'Zero recurring subscription paywalls, zero per-token generation fees, and zero artificial usage caps.' },
+            { l: 'H', t: 'Human-Centric', d: 'Built strictly around Human-in-the-Loop workflows that preserve human judgment, oversight, and agency.' },
+            { l: 'E', t: 'Education-Driven', d: 'Exposes prompts, memory bounds, and retrieval decisions so using the tool teaches how LLMs actually work.' },
+            { l: 'U', t: 'User Sovereignty', d: 'Places software, weights, and local knowledge completely under operator control—immune to remote deprecation.' },
+            { l: 'S', t: 'Self-Sustaining', d: 'Once downloaded with open weights, operates perpetually offline without continuous vendor support or upgrades.' }
+        ];
+
+        function initPillars() {
+            const container = document.getElementById('pillarButtons');
+            container.innerHTML = '';
+            pillars.forEach((p, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = `pillar-tab-${idx}`;
+                btn.setAttribute('role', 'tab');
+                btn.setAttribute('aria-controls', 'pillarPanel');
+                btn.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
+                btn.className = 'pillar-btn w-10 h-10 sm:w-11 sm:h-11 rounded-lg border hairline elevated-card font-display font-bold text-xl cursor-pointer transition-all hover-border-ember';
+                btn.textContent = p.l;
+                btn.setAttribute('aria-label', p.t);
+                btn.onclick = () => selectPillar(idx);
+                container.appendChild(btn);
+            });
+            selectPillar(0);
+        }
+
+        function selectPillar(idx) {
+            const p = pillars[idx];
+            document.getElementById('pillarTitle').textContent = `${p.l} — ${p.t}`;
+            document.getElementById('pillarDesc').textContent = p.d;
+            document.getElementById('pillarPanel').setAttribute('aria-labelledby', `pillar-tab-${idx}`);
+            document.querySelectorAll('.pillar-btn').forEach((btn, i) => {
+                const isSelected = i === idx;
+                btn.classList.toggle('is-active', isSelected);
+                btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+            });
+        }
+
+        // 3. Updatable Articles Loader (reads articles.json on GitHub Pages, falls back cleanly on file://)
+        const fallbackArticles = [
+            {
+                title: "The Return of Prometheus",
+                subtitle: "What Romanticism’s revolt against pure calculation reveals about owned, human-centered AI software.",
+                category: "philosophy",
+                categoryLabel: "Philosophy",
+                date: "2026-12-27",
+                readTime: "6 min read",
+                url: "philosophy-driven-mission.html",
+                pinned: true
+            },
+            {
+                title: "The Empirical Case for Small, Local Harnesses",
+                subtitle: "Global access telemetry (ATLAS 2.0, World Bank), token economics (OpenAI, OpenRouter), workforce shifts, and Bloomberg’s retrieval pivot.",
+                category: "data",
+                categoryLabel: "Data & Evidence",
+                date: "2026-12-27",
+                readTime: "7 min read",
+                url: "data-driven-mission.html",
+                pinned: true
+            },
+            {
+                title: "Inside C.A.T.S.: Engineering a Real-Time Local Tutor",
+                subtitle: "Stateful synchronous CPU tutoring: 3K→1.5K half-cut eviction, dual Q+A CTX vs. HST gating, local speech (cats-voice), and Tri-Path tools (Character_Builder, system_ANALYSIS, Knowledge_LIVE).",
+                category: "architecture",
+                categoryLabel: "System Design",
+                date: "2026-12-27",
+                readTime: "8 min read",
+                url: "system-design.html#cats",
+                pinned: true
+            },
+            {
+                title: "Inside D.O.G.S.: Modular Local Pipelines & Direct Inquiry",
+                subtitle: "Stateless asynchronous CPU execution: compact envelopes, Plan→Verify tool chaining, native-token map-reduce summarization, and tri-collection document RAG / RA-ICL.",
+                category: "architecture",
+                categoryLabel: "System Design",
+                date: "2026-12-27",
+                readTime: "8 min read",
+                url: "system-design.html#dogs",
+                pinned: true
+            }
+        ];
+
+        let allArticles = fallbackArticles;
+
+        async function loadArticles() {
+            try {
+                const res = await fetch('articles.json', { cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data) && data.length > 0) {
+                        allArticles = data;
+                    }
+                }
+            } catch (_) {
+                // Uses fallbackArticles cleanly when opened locally via file://
+            }
+            filterArticles('all');
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function filterArticles(category) {
+            document.querySelectorAll('.art-filter').forEach(btn => {
+                if (btn.dataset.cat === category) {
+                    btn.style.backgroundColor = 'var(--accent-ember)';
+                    btn.style.color = '#FFFFFF';
+                    btn.style.borderColor = 'var(--accent-ember)';
+                } else {
+                    btn.style.backgroundColor = 'transparent';
+                    btn.style.color = 'var(--text-secondary)';
+                    btn.style.borderColor = 'var(--border-hairline)';
+                }
+            });
+
+            const list = document.getElementById('articlesList');
+            const emptyMsg = document.getElementById('emptyArticlesMsg');
+            const filtered = (category === 'all'
+                ? [...allArticles]
+                : allArticles.filter(a => a.category === category)
+            ).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+            if (filtered.length === 0) {
+                list.innerHTML = '';
+                emptyMsg.classList.remove('hidden');
+                return;
+            }
+            emptyMsg.classList.add('hidden');
+
+            list.innerHTML = filtered.map(a => `
+                <a href="${escapeHtml(a.url)}" class="group block py-6 px-2 sm:px-4 hover:bg-[var(--bg-surface)] transition-colors">
+                    <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-1.5">
+                        <div class="flex flex-wrap items-center gap-2 font-sans text-[11px] uppercase tracking-[0.14em]">
+                            <span class="font-semibold text-ember">${escapeHtml(a.categoryLabel || a.category)}</span>
+                            ${a.pinned ? '<span class="px-1.5 py-0.5 rounded bg-ember-soft text-ember text-[10px] font-semibold tracking-wider">Featured</span>' : ''}
+                            <span style="color: var(--text-muted);">&bull;</span>
+                            <span style="color: var(--text-muted);">${escapeHtml(a.date)}</span>
+                            <span style="color: var(--text-muted);">&bull;</span>
+                            <span style="color: var(--text-muted);">${escapeHtml(a.readTime)}</span>
+                        </div>
+                        <span class="font-sans text-xs font-semibold text-ember opacity-80 group-hover:opacity-100 shrink-0">Read &rarr;</span>
+                    </div>
+                    <h3 class="font-display font-bold text-2xl sm:text-[1.75rem] leading-snug mb-1 group-hover-text-ember transition-colors">
+                        ${escapeHtml(a.title)}
+                    </h3>
+                    <p class="font-serif text-sm sm:text-[0.98rem] leading-relaxed" style="color: var(--text-secondary);">
+                        ${escapeHtml(a.subtitle)}
+                    </p>
+                </a>
+            `).join('');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            let savedTheme = 'parchment';
+            try { savedTheme = localStorage.getItem('ppf-theme') || 'parchment'; } catch (_) {}
+            setTheme(savedTheme);
+            initPillars();
+            loadArticles();
+        });
+    </script>
+</body>
+</html>

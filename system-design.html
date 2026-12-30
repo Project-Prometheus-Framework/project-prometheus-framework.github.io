@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="FJ">
+    <title>System Design — C.A.T.S. &amp; D.O.G.S. | Project Prometheus Framework</title>
+    <meta name="description" content="Unified system design specification for Project Prometheus Framework: C.A.T.S. (Stateful Synchronous Character AI Tutor System) and D.O.G.S. (Stateless Asynchronous Deterministic Operational & Generative System) engineered for consumer CPUs.">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Editorial Google Fonts: Cormorant Garamond, Source Serif 4, and Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        serif: ['"Source Serif 4"', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Theme Custom Properties for Parchment, Paper, and Nocturne */
+        :root {
+            --bg-page: #F6F1E7;
+            --bg-surface: #EFE8D8;
+            --bg-elevated: #FAF6EE;
+            --text-primary: #1F1C18;
+            --text-secondary: #585046;
+            --text-muted: #7C7265;
+            --border-hairline: #D8CFC0;
+            --accent-ember: #B84A27;
+            --accent-ember-soft: rgba(184, 74, 39, 0.14);
+            --highlight-bg: rgba(184, 74, 39, 0.22);
+            --header-glass: rgba(246, 241, 231, 0.92);
+        }
+
+        [data-theme="paper"] {
+            --bg-page: #FFFFFF;
+            --bg-surface: #F7F7F5;
+            --bg-elevated: #FFFFFF;
+            --text-primary: #141413;
+            --text-secondary: #4A4A46;
+            --text-muted: #73736E;
+            --border-hairline: #E2E2DD;
+            --accent-ember: #B84A27;
+            --accent-ember-soft: rgba(184, 74, 39, 0.1);
+            --highlight-bg: rgba(184, 74, 39, 0.18);
+            --header-glass: rgba(255, 255, 255, 0.92);
+        }
+
+        [data-theme="nocturne"] {
+            --bg-page: #141413;
+            --bg-surface: #1E1D1B;
+            --bg-elevated: #242320;
+            --text-primary: #EAE5DC;
+            --text-secondary: #B5ADA0;
+            --text-muted: #888075;
+            --border-hairline: #312E2A;
+            --accent-ember: #E06D44;
+            --accent-ember-soft: rgba(224, 109, 68, 0.16);
+            --highlight-bg: rgba(224, 109, 68, 0.28);
+            --header-glass: rgba(20, 20, 19, 0.92);
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            transition: background-color 0.35s ease, color 0.35s ease;
+            overflow-x: hidden;
+        }
+
+        ::selection {
+            background-color: var(--highlight-bg);
+        }
+
+        .surface-box {
+            background-color: var(--bg-surface);
+            border-color: var(--border-hairline);
+            transition: background-color 0.35s ease, border-color 0.35s ease;
+        }
+
+        .elevated-card {
+            background-color: var(--bg-elevated);
+            border-color: var(--border-hairline);
+            transition: all 0.25s ease;
+        }
+
+        .hairline { border-color: var(--border-hairline); }
+
+        /* Theme-aware Accent Utilities (adapts automatically in Nocturne) */
+        .text-ember { color: var(--accent-ember); }
+        .bg-ember { background-color: var(--accent-ember); }
+        .bg-ember-soft { background-color: var(--accent-ember-soft); }
+        .border-ember { border-color: var(--accent-ember); }
+        .border-l-ember { border-left-color: var(--accent-ember); }
+        .hover-text-ember:hover { color: var(--accent-ember); }
+        .hover-border-ember:hover { border-color: var(--accent-ember); }
+
+        .sticky-bar {
+            background-color: var(--header-glass);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-color: var(--border-hairline);
+        }
+
+        .drop-cap::first-letter {
+            float: left;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 4.35rem;
+            line-height: 0.82;
+            padding-top: 0.25rem;
+            padding-right: 0.75rem;
+            padding-bottom: 0.1rem;
+            font-weight: 600;
+            color: var(--accent-ember);
+        }
+
+        .prose-essay {
+            font-size: var(--essay-font-size, 1.16rem);
+            line-height: 1.8;
+            transition: font-size 0.2s ease;
+        }
+
+        .cite-mention {
+            border-bottom: 1px dotted var(--accent-ember);
+            transition: background-color 0.35s ease, box-shadow 0.35s ease;
+            border-radius: 3px;
+            padding: 0 2px;
+        }
+        .cite-mention.is-highlighted {
+            background-color: var(--highlight-bg);
+            box-shadow: 0 0 0 3px var(--highlight-bg);
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .code-inline {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.84em;
+            background-color: var(--accent-ember-soft);
+            padding: 0.1rem 0.35rem;
+            border-radius: 4px;
+            color: var(--text-primary);
+        }
+
+        .system-panel { display: none; }
+        .system-panel.is-active { display: block; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Sticky Reader Utility Header -->
+    <header class="sticky top-0 z-50 sticky-bar border-b transition-colors duration-300">
+        <div class="w-full h-[3px] bg-transparent">
+            <div id="reading-progress" class="h-full bg-ember transition-all duration-100 ease-out" style="width: 0%;"></div>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <a href="index.html" class="flex items-center gap-2.5 group focus:outline-none min-w-0">
+                    <span class="w-2 h-2 rounded-full bg-ember inline-block shrink-0"></span>
+                    <span class="font-display font-bold tracking-[0.14em] text-sm sm:text-base uppercase truncate">Project Prometheus Framework</span>
+                </a>
+                <nav aria-label="Primary pages" class="hidden md:flex items-center gap-4 ml-4 pl-4 border-l hairline text-xs font-sans shrink-0" style="color: var(--text-secondary);">
+                    <a href="index.html" class="hover-text-ember transition-colors">Index</a>
+                    <a href="philosophy-driven-mission.html" class="hover-text-ember transition-colors">Philosophy</a>
+                    <a href="data-driven-mission.html" class="hover-text-ember transition-colors">Data Evidence</a>
+                    <a href="system-design.html" class="text-ember font-semibold">System Design</a>
+                </nav>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <div role="group" aria-label="Reading theme" class="flex items-center p-0.5 rounded-lg border hairline surface-box text-xs font-sans">
+                    <button type="button" onclick="setTheme('parchment')" id="btn-theme-parchment" class="theme-btn px-2.5 py-1.5 rounded-md font-medium transition-all cursor-pointer">Parchment</button>
+                    <button type="button" onclick="setTheme('paper')" id="btn-theme-paper" class="theme-btn px-2.5 py-1.5 rounded-md font-medium transition-all cursor-pointer">Paper</button>
+                    <button type="button" onclick="setTheme('nocturne')" id="btn-theme-nocturne" class="theme-btn px-2.5 py-1.5 rounded-md font-medium transition-all cursor-pointer">Nocturne</button>
+                </div>
+
+                <div role="group" aria-label="Text size" class="hidden sm:flex items-center p-0.5 rounded-lg border hairline surface-box font-serif">
+                    <button type="button" onclick="setFontSize('small')" id="btn-size-small" class="size-btn px-2.5 py-1 rounded-md text-xs transition-all cursor-pointer">A-</button>
+                    <button type="button" onclick="setFontSize('default')" id="btn-size-default" class="size-btn px-2.5 py-1 rounded-md text-sm font-semibold transition-all cursor-pointer">A</button>
+                    <button type="button" onclick="setFontSize('large')" id="btn-size-large" class="size-btn px-2.5 py-1 rounded-md text-base font-semibold transition-all cursor-pointer">A+</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Publication Masthead Banner -->
+    <div class="max-w-4xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14 pb-6 text-center border-b hairline">
+        <p class="font-display text-2xl sm:text-3xl font-bold tracking-[0.22em] uppercase">SYSTEM DESIGN SPECIFICATION</p>
+        <p class="font-serif italic text-sm sm:text-base mt-1" style="color: var(--text-secondary);">Project Prometheus Framework &bull; Architectural Tradeoffs, Choices &amp; Modular Blueprints</p>
+
+        <!-- Unified System Switcher: C.A.T.S. | D.O.G.S. -->
+        <div role="tablist" aria-label="Select system design" class="inline-flex items-center p-1 mt-6 rounded-xl border hairline surface-box font-sans text-xs sm:text-sm">
+            <button type="button" role="tab" aria-selected="true" aria-controls="panel-cats" id="tab-sys-cats" onclick="switchSystem('cats')" class="sys-tab px-5 py-2 rounded-lg font-semibold tracking-wider uppercase transition-all cursor-pointer">
+                C.A.T.S. &middot; Stateful Sync
+            </button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="panel-dogs" id="tab-sys-dogs" onclick="switchSystem('dogs')" class="sys-tab px-5 py-2 rounded-lg font-semibold tracking-wider uppercase transition-all cursor-pointer">
+                D.O.G.S. &middot; Stateless Async
+            </button>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         PANEL 1: C.A.T.S. DEDICATED SYSTEM DESIGN
+         ========================================================================= -->
+    <main id="panel-cats" role="tabpanel" aria-labelledby="tab-sys-cats" class="system-panel is-active max-w-4xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14 pb-20">
+
+        <header class="max-w-3xl mx-auto text-center mb-10 sm:mb-12">
+            <div class="inline-flex items-center gap-2 mb-4">
+                <span class="font-sans text-[11px] sm:text-xs font-semibold tracking-[0.18em] uppercase text-ember">
+                    CHARACTER AI TUTOR SYSTEM &bull; STATEFUL SYNCHRONOUS DESIGN
+                </span>
+            </div>
+
+            <h1 class="font-display font-semibold text-4xl sm:text-5xl lg:text-[3.85rem] leading-[1.08] tracking-tight mb-5">
+                Inside C.A.T.S.: Engineering a Real-Time Local Tutor for Consumer CPUs
+            </h1>
+
+            <p class="font-serif italic text-lg sm:text-2xl leading-relaxed max-w-2xl mx-auto mb-7" style="color: var(--text-secondary);">
+                Tradeoffs behind bounded 3K&rarr;1.5K memory eviction, dual Q+A CTX vs. HST gating, Tri-Path built-in tools, modular voice extension, and portable domain-expert knowledge stacking
+            </p>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 text-xs font-sans tracking-wider uppercase py-3 border-y hairline" style="color: var(--text-muted);">
+                <span>By <strong class="font-semibold text-[var(--text-primary)]">FJ</strong></span>
+                <span aria-hidden="true">&bull;</span>
+                <span>8 Min Read</span>
+                <span aria-hidden="true">&bull;</span>
+                <span>Project Prometheus Framework</span>
+            </div>
+        </header>
+
+        <!-- Plate I: C.A.T.S. Architecture SVG -->
+        <figure class="my-10 sm:my-14">
+            <div class="p-3 sm:p-5 rounded-xl border hairline surface-box shadow-sm">
+                <div class="rounded-lg overflow-hidden border hairline bg-[#181715]">
+                    <svg viewBox="0 0 960 416" class="w-full h-auto block" role="img" aria-label="C.A.T.S. architecture diagram showing the 1 Front, 1 Back, 3 Folders layout, the 3,000-to-1,500 half-cut KV eviction inside a 4,096 token ceiling, dual Q+A CTX vs. HST gatekeeper with time decay, cats-voice local speech repository, and the three built-in Tri-Path tools inside tools/: Character_Builder, system_ANALYSIS, and Knowledge_LIVE.">
+                        <rect width="960" height="416" fill="#181715"/>
+
+                        <!-- Subtle Section Frames -->
+                        <rect x="24" y="24" width="275" height="230" rx="8" fill="#1E232B" stroke="#4A6073" stroke-width="1.3"/>
+                        <rect x="322" y="24" width="320" height="230" rx="8" fill="#1C2120" stroke="#4B7A6D" stroke-width="1.3"/>
+                        <rect x="665" y="24" width="271" height="230" rx="8" fill="#241E1B" stroke="#A65E3D" stroke-width="1.3"/>
+                        <rect x="24" y="278" width="912" height="114" rx="8" fill="#1F1D1B" stroke="#6E655B" stroke-width="1.2" stroke-dasharray="4 4"/>
+
+                        <!-- Top Labels -->
+                        <text x="40" y="47" fill="#89B4C4" font-family="Inter, sans-serif" font-size="10" font-weight="700" letter-spacing="1.6">1. BOUNDED KV BUFFER (4,096 CAP)</text>
+                        <text x="338" y="47" fill="#72B8A3" font-family="Inter, sans-serif" font-size="10" font-weight="700" letter-spacing="1.6">2. SELECTIVE GATEKEEPER (CTX VS HST)</text>
+                        <text x="681" y="47" fill="#E69A4C" font-family="Inter, sans-serif" font-size="10" font-weight="700" letter-spacing="1.6">3. LOCAL ENGINE &amp; GLASS-BOX UI</text>
+                        <text x="40" y="300" fill="#D4AF6A" font-family="Inter, sans-serif" font-size="10" font-weight="700" letter-spacing="1.6">MODULAR 3-FOLDER ECOSYSTEM (models/, characters/, tools/) &amp; TRI-PATH BUILT-IN TOOLS (127.0.0.1:8000)</text>
+
+                        <!-- Box 1: Eviction Mechanics -->
+                        <rect x="40" y="64" width="243" height="36" rx="4" fill="#2C4257" stroke="#6DA4B8"/>
+                        <text x="161" y="81" text-anchor="middle" fill="#EAE5DC" font-family="Inter, sans-serif" font-size="11" font-weight="700">&lt;core_memory&gt; (Pinned Prefix)</text>
+                        <text x="161" y="94" text-anchor="middle" fill="#B6D3DF" font-family="Inter, sans-serif" font-size="9">Retained in KV cache across evictions</text>
+
+                        <rect x="40" y="109" width="118" height="44" rx="4" fill="#3A2622" stroke="#D96B43" stroke-dasharray="3 2"/>
+                        <text x="99" y="128" text-anchor="middle" fill="#F4C7B6" font-family="Inter, sans-serif" font-size="10" font-weight="700">Older Half Cut</text>
+                        <text x="99" y="142" text-anchor="middle" fill="#D8A28F" font-family="Inter, sans-serif" font-size="9">Evicted &rarr; HST</text>
+
+                        <rect x="165" y="109" width="118" height="44" rx="4" fill="#243B34" stroke="#68B09A"/>
+                        <text x="224" y="128" text-anchor="middle" fill="#DCEFE8" font-family="Inter, sans-serif" font-size="10" font-weight="700">Latest Half Kept</text>
+                        <text x="224" y="142" text-anchor="middle" fill="#A0CEBF" font-family="Inter, sans-serif" font-size="9">Shifted after Core</text>
+
+                        <text x="161" y="177" text-anchor="middle" fill="#EAE5DC" font-family="Source Serif 4, Georgia, serif" font-size="12" font-weight="600">3,000 Trigger &rarr; Rebuild ~1,500</text>
+                        <rect x="40" y="191" width="243" height="12" rx="6" fill="#121417"/>
+                        <rect x="40" y="191" width="178" height="12" rx="6" fill="#68B09A"/>
+                        <line x1="218" y1="187" x2="218" y2="207" stroke="#E69A4C" stroke-width="2"/>
+                        <text x="40" y="218" fill="#89B4C4" font-family="Inter, sans-serif" font-size="9">0 tokens</text>
+                        <text x="214" y="218" text-anchor="end" fill="#E69A4C" font-family="Inter, sans-serif" font-size="9" font-weight="700">3K Evict</text>
+                        <text x="283" y="218" text-anchor="end" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="9">4,096 Max</text>
+                        <text x="161" y="238" text-anchor="middle" fill="#9FA8B3" font-family="Inter, sans-serif" font-size="9.5">1,096-token safety headroom prevents crashes</text>
+
+                        <!-- Box 2: CTX vs HST Gatekeeper -->
+                        <rect x="338" y="64" width="136" height="44" rx="4" fill="#233238" stroke="#6DA4B8"/>
+                        <text x="406" y="83" text-anchor="middle" fill="#EAE5DC" font-family="Inter, sans-serif" font-size="10.5" font-weight="700">Active CTX Pool</text>
+                        <text x="406" y="98" text-anchor="middle" fill="#A9C5D0" font-family="Inter, sans-serif" font-size="9">Dual Q+A in context</text>
+
+                        <rect x="490" y="64" width="136" height="44" rx="4" fill="#2B3830" stroke="#72B8A3"/>
+                        <text x="558" y="83" text-anchor="middle" fill="#EAE5DC" font-family="Inter, sans-serif" font-size="10.5" font-weight="700">HST Vector Store</text>
+                        <text x="558" y="98" text-anchor="middle" fill="#A6D4C5" font-family="Inter, sans-serif" font-size="9">Evicted + FAQ + Decay</text>
+
+                        <rect x="338" y="126" width="288" height="46" rx="5" fill="#172420" stroke="#72B8A3" stroke-width="1.3"/>
+                        <text x="482" y="146" text-anchor="middle" fill="#EAE5DC" font-family="Inter, sans-serif" font-size="11" font-weight="700">Dual Q+A Cosine Comparison</text>
+                        <text x="482" y="162" text-anchor="middle" fill="#A6D4C5" font-family="Inter, sans-serif" font-size="9.5">RAG fires ONLY if CTX is insufficient &amp; HST wins</text>
+
+                        <rect x="338" y="186" width="288" height="50" rx="5" fill="#26221C" stroke="#D4AF6A"/>
+                        <text x="482" y="206" text-anchor="middle" fill="#F2DEC4" font-family="Inter, sans-serif" font-size="10" font-weight="700">Knowledge_LIVE Unified Gatekeeper</text>
+                        <text x="482" y="222" text-anchor="middle" fill="#C9BDAE" font-family="Inter, sans-serif" font-size="9">Scores DOC + HST + CTX &rarr; Top 3 (&gt;0.35 cosine)</text>
+
+                        <!-- Box 3: Engine & UI -->
+                        <rect x="681" y="64" width="239" height="56" rx="5" fill="#2D221D" stroke="#E06D44"/>
+                        <text x="800" y="84" text-anchor="middle" fill="#F6D5C4" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">llama.cpp + GGUF (CPU Only)</text>
+                        <text x="800" y="100" text-anchor="middle" fill="#D5B2A2" font-family="Inter, sans-serif" font-size="9.5">Default: Gemma 4 E2B / E4B (Model-Agnostic)</text>
+                        <text x="800" y="113" text-anchor="middle" fill="#B89B8D" font-family="Inter, sans-serif" font-size="8.8">Shared embeddings + SSE token stream</text>
+
+                        <rect x="681" y="132" width="114" height="44" rx="4" fill="#232220" stroke="#9C9286"/>
+                        <text x="738" y="151" text-anchor="middle" fill="#EAE5DC" font-family="Inter, sans-serif" font-size="10" font-weight="700">cats-voice Repo</text>
+                        <text x="738" y="165" text-anchor="middle" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="8.8">VAD + Local ASR/.onnx</text>
+
+                        <rect x="806" y="132" width="114" height="44" rx="4" fill="#232220" stroke="#9C9286"/>
+                        <text x="863" y="151" text-anchor="middle" fill="#EAE5DC" font-family="Inter, sans-serif" font-size="10" font-weight="700">Chat &amp; Monitor</text>
+                        <text x="863" y="165" text-anchor="middle" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="8.8">Tokens, CTX/HST Logs</text>
+
+                        <rect x="681" y="190" width="239" height="46" rx="5" fill="#182B26" stroke="#68B09A"/>
+                        <text x="800" y="210" text-anchor="middle" fill="#DCEFE8" font-family="Inter, sans-serif" font-size="10.5" font-weight="700">100% Air-Gapped Local Execution</text>
+                        <text x="800" y="225" text-anchor="middle" fill="#95C7B6" font-family="Inter, sans-serif" font-size="9">Zero external APIs &bull; Full glass-box visibility</text>
+
+                        <!-- Connecting Arrows Between Top Boxes -->
+                        <line x1="299" y1="138" x2="322" y2="138" stroke="#EAE5DC" stroke-width="1.6" stroke-opacity="0.65"/>
+                        <polygon points="317,133 324,138 317,143" fill="#EAE5DC" opacity="0.65"/>
+                        <line x1="642" y1="138" x2="665" y2="138" stroke="#EAE5DC" stroke-width="1.6" stroke-opacity="0.65"/>
+                        <polygon points="660,133 667,138 660,143" fill="#EAE5DC" opacity="0.65"/>
+
+                        <!-- Bottom Modular Ecosystem Bar (with clean eyebrow labels) -->
+                        <rect x="40" y="312" width="166" height="64" rx="5" fill="#2A2622" stroke="#D4AF6A"/>
+                        <text x="123" y="328" text-anchor="middle" fill="#D4AF6A" font-family="Inter, sans-serif" font-size="8" font-weight="700" letter-spacing="1.1">FOLDER 1</text>
+                        <text x="123" y="343" text-anchor="middle" fill="#F2DEC4" font-family="Inter, sans-serif" font-size="11" font-weight="700">models/</text>
+                        <text x="123" y="357" text-anchor="middle" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="8.6">chat .gguf, embedding/</text>
+                        <text x="123" y="369" text-anchor="middle" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="8.6">&amp; optional adapters/</text>
+
+                        <rect x="220" y="312" width="174" height="64" rx="5" fill="#2A2622" stroke="#D4AF6A"/>
+                        <text x="307" y="328" text-anchor="middle" fill="#D4AF6A" font-family="Inter, sans-serif" font-size="8" font-weight="700" letter-spacing="1.1">FOLDER 2</text>
+                        <text x="307" y="343" text-anchor="middle" fill="#F2DEC4" font-family="Inter, sans-serif" font-size="11" font-weight="700">characters/</text>
+                        <text x="307" y="357" text-anchor="middle" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="8.6">characters.json, domain</text>
+                        <text x="307" y="369" text-anchor="middle" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="8.6">FAQs &amp; portable exports</text>
+
+                        <rect x="408" y="312" width="162" height="64" rx="5" fill="#2E221D" stroke="#E06D44"/>
+                        <text x="489" y="328" text-anchor="middle" fill="#E06D44" font-family="Inter, sans-serif" font-size="8" font-weight="700" letter-spacing="1">tools/ &bull; LAUNCH</text>
+                        <text x="489" y="343" text-anchor="middle" fill="#F4C7B6" font-family="Inter, sans-serif" font-size="10.5" font-weight="700">Character_Builder</text>
+                        <text x="489" y="357" text-anchor="middle" fill="#C9A89C" font-family="Inter, sans-serif" font-size="8.6">Edits characters.json &amp;</text>
+                        <text x="489" y="369" text-anchor="middle" fill="#C9A89C" font-family="Inter, sans-serif" font-size="8.6">import/export tutor packs</text>
+
+                        <rect x="584" y="312" width="154" height="64" rx="5" fill="#232B33" stroke="#6DA4B8"/>
+                        <text x="661" y="328" text-anchor="middle" fill="#89B4C4" font-family="Inter, sans-serif" font-size="8" font-weight="700" letter-spacing="1">tools/ &bull; ANALYSIS</text>
+                        <text x="661" y="343" text-anchor="middle" fill="#D4E6EE" font-family="Inter, sans-serif" font-size="10.5" font-weight="700">system_ANALYSIS</text>
+                        <text x="661" y="357" text-anchor="middle" fill="#9FB8C4" font-family="Inter, sans-serif" font-size="8.6">Deterministic scan diff</text>
+                        <text x="661" y="369" text-anchor="middle" fill="#9FB8C4" font-family="Inter, sans-serif" font-size="8.6">&rarr; tutor feedback loop</text>
+
+                        <rect x="752" y="312" width="168" height="64" rx="5" fill="#1C2C27" stroke="#72B8A3"/>
+                        <text x="836" y="328" text-anchor="middle" fill="#72B8A3" font-family="Inter, sans-serif" font-size="8" font-weight="700" letter-spacing="1">tools/ &bull; LIVE (:5050)</text>
+                        <text x="836" y="343" text-anchor="middle" fill="#DCEFE8" font-family="Inter, sans-serif" font-size="10.5" font-weight="700">Knowledge_LIVE</text>
+                        <text x="836" y="357" text-anchor="middle" fill="#9BC4B7" font-family="Inter, sans-serif" font-size="8.6">Live study, apps &amp; control</text>
+                        <text x="836" y="369" text-anchor="middle" fill="#9BC4B7" font-family="Inter, sans-serif" font-size="8.6">Zero duplicate RAM</text>
+                    </svg>
+                </div>
+            </div>
+            <figcaption class="mt-3 text-center font-sans text-xs sm:text-[13px] tracking-wide leading-relaxed max-w-2xl mx-auto" style="color: var(--text-muted);">
+                <span class="font-semibold uppercase tracking-wider text-ember">Plate I &mdash;</span>
+                Complete runtime blueprint of C.A.T.S.: bounded 3K&rarr;1.5K eviction inside a 4,096 ceiling, dual Q+A CTX/HST gatekeeping, shared local inference, and the modular three-folder ecosystem with all three Tri-Path reference tools.
+            </figcaption>
+        </figure>
+
+        <!-- Main System Design Prose -->
+        <article id="essay-body" class="max-w-[68ch] mx-auto font-serif prose-essay space-y-7">
+
+            <p class="drop-cap">
+                <strong>C.A.T.S.</strong> (<em>Character AI Tutor System</em>) is the interactive, real-time engine inside <strong>Project Prometheus Framework</strong>. Every decision in its architecture follows a single physical constraint: delivering persistent conversational memory, domain-grounded accuracy, tool execution, and full transparency on ordinary consumer processors (CPUs) with zero dedicated graphics hardware and zero external network dependencies.
+            </p>
+
+            <!-- Section I -->
+            <section class="pt-4">
+                <div class="flex items-center gap-4 mb-5">
+                    <div class="h-px flex-1 hairline border-t"></div>
+                    <span class="text-ember text-xs font-sans tracking-[0.2em] uppercase">Section I</span>
+                    <div class="h-px flex-1 hairline border-t"></div>
+                </div>
+                <h2 class="font-display font-semibold text-2xl sm:text-3xl leading-snug mb-5">
+                    I. Basic Technical Background: Why &ldquo;Stateful Synchronous&rdquo; Matters on CPUs
+                </h2>
+                <p>
+                    In conventional cloud API development or multi-GPU server deployments, engineers rarely categorize large language model (LLM) systems by statefulness and synchronicity. Remote clusters absorb recomputation overhead behind massive VRAM and parallel batching, making every API call look superficially alike. On unaccelerated consumer CPUs, however, <span class="cite-mention" data-comp="matrix"><strong>classifying LLM systems along a 2&times;2 matrix (Stateful/Stateless &times; Synchronous/Asynchronous)</strong></span> becomes the decisive foundation of runtime optimization.
+                </p>
+
+                <!-- 2x2 Matrix Box (Interactive sibling link to D.O.G.S.) -->
+                <div class="my-6 grid grid-cols-1 sm:grid-cols-2 gap-3 font-sans text-xs sm:text-[13px]">
+                    <div class="p-4 rounded-lg border-2 border-ember elevated-card">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-ember mb-1">C.A.T.S. &bull; Hardest CPU Constraint</p>
+                        <p class="font-display font-bold text-xl mb-1">Stateful &amp; Synchronous</p>
+                        <p style="color: var(--text-secondary);">Holds live dialogue memory inside a persistent KV cache while streaming responses in real time as a human waits. Any context bloat directly degrades interactivity.</p>
+                    </div>
+                    <button type="button" onclick="switchSystem('dogs')" class="text-left p-4 rounded-lg border hairline surface-box hover-border-ember transition-colors cursor-pointer group">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.16em] mb-1 group-hover:underline" style="color: var(--text-muted);">D.O.G.S. &bull; Switch to Specification &rarr;</p>
+                        <p class="font-display font-bold text-xl mb-1">Stateless &amp; Asynchronous</p>
+                        <p style="color: var(--text-secondary);">Headless background pipelines executing modular, deterministic tool-chains without retaining chat history or blocking a live human conversation.</p>
+                    </button>
+                </div>
+
+                <p>
+                    Running a stateful, synchronous tutor on a consumer CPU was already achievable across quantized open-weight <span class="cite-mention" data-comp="runtime"><strong>GGUF models via <code class="code-inline">llama.cpp</code></strong></span> (including compact Llama, Qwen, Mistral, and earlier Gemma families). With the April 2026 release of Google&rsquo;s Apache-2.0 <span class="cite-mention" data-comp="runtime"><strong><code class="code-inline">Gemma 4 E2B</code> and <code class="code-inline">Gemma 4 E4B</code></strong></span> edge models—activating 2B and 4B effective parameters via Per-Layer Embeddings—CPU responsiveness, multilingual fluency, and structured tool-calling reliability improved markedly (reaching <strong>57.5% on <code class="code-inline">&tau;2-bench</code> tool use</strong> for E4B, up from 6.6% on Gemma 3 27B). Accordingly, C.A.T.S. adopts Gemma 4 E2B/E4B as its <strong>default</strong> while remaining strictly model-agnostic. Once baseline inference runs smoothly, the engineering bottleneck shifts entirely to the harness.
+                </p>
+            </section>
+
+            <!-- Section II -->
+            <section class="pt-4">
+                <div class="flex items-center gap-4 mb-5">
+                    <div class="h-px flex-1 hairline border-t"></div>
+                    <span class="text-ember text-xs font-sans tracking-[0.2em] uppercase">Section II</span>
+                    <div class="h-px flex-1 hairline border-t"></div>
+                </div>
+                <h2 class="font-display font-semibold text-2xl sm:text-3xl leading-snug mb-5">
+                    II. Core Runtime Mechanisms (Latency, Memory &amp; Persona)
+                </h2>
+                <p>
+                    Three tightly coupled runtime mechanisms allow C.A.T.S. to sustain real-time CPU latency, persistent memory, and consistent tutor persona simultaneously:
+                </p>
+                <p>
+                    <strong>1. Modular Topology (1 Frontend + 1 Backend + 3 Folders):</strong> Rather than distributing complexity across microservices or heavyweight containers, C.A.T.S. runs as <span class="cite-mention" data-comp="topology">one zero-dependency vanilla HTML/CSS/JS frontend communicating over WebSockets with a single Python backend</span>. All runtime assets reside in three human-inspectable directories: <code class="code-inline">models/</code> (chat <code class="code-inline">.gguf</code> weights at top level, a dedicated <code class="code-inline">models/embedding/</code> folder for the shared embedding <code class="code-inline">.gguf</code>, optional <code class="code-inline">models/adapters/</code> LoRA weights, and local <code class="code-inline">.onnx</code> voices in the voice edition), <code class="code-inline">characters/</code> (<code class="code-inline">characters.json</code>, curated domain FAQ JSON files, and portable tutor exports), and <code class="code-inline">tools/</code> (external micro-apps).
+                </p>
+                <p>
+                    <strong>2. Bounded Memory &amp; Half-Cut KV Eviction (3,000 Trigger &rarr; ~1,500 Rebuild / 4,096 Cap):</strong> Unconstrained multi-turn chat grows the transformer key&ndash;value (KV) cache monotonically, stalling CPU clocks and risking memory crashes. C.A.T.S. resolves this via <span class="cite-mention" data-comp="eviction">a soft eviction floor at <strong>3,000 tokens</strong> nested inside a hard <strong>4,096-token</strong> <code class="code-inline">n_ctx</code> safety ceiling</span>. On normal turns, only the new input and output append to the active payload, preserving prefix KV-cache reuse for constant interactive speed. When context reaches <strong>3,000 tokens</strong>, the runtime <strong>cuts the older half of the conversation history</strong> out into the local vector store (<code class="code-inline">HST</code>) and <strong>rebuilds the new payload from pinned <code class="code-inline">&lt;core_memory&gt;</code> plus the latest retained conversation down to ~1,500 tokens</strong>. Shifting the recent half directly after Core Memory keeps persona and short-term continuity intact while providing ~1,500 tokens of clean append runway; the 3,000&ndash;4,096 headroom prevents context-overflow crashes when retrieval chunks inject unexpectedly.
+                </p>
+                <p>
+                    <strong>3. Selective <code class="code-inline">CTX</code> vs. <code class="code-inline">HST</code> Retrieval Gatekeeper (Dual Q+A + Time Decay):</strong> Naive Retrieval-Augmented Generation (RAG) injects external chunks on every turn, inflating CPU latency and cluttering short prompts. Instead, <span class="cite-mention" data-comp="gatekeeper">C.A.T.S. runs a dual-vector similarity gatekeeper on each new input</span> (when RAG is toggled on): embedding both the <strong>Question</strong> and the <strong>Answer</strong> of every turn and FAQ pair, and comparing the incoming query against both <strong><code class="code-inline">CTX</code></strong> (what is already sitting inside the active conversation window) and <strong><code class="code-inline">HST</code></strong> (the local vector store holding evicted Q&amp;A pairs plus cached Batch-0 FAQ entries via local <code class="code-inline">.vec_cache.pkl</code> sidecars). <strong>RAG executes only when <code class="code-inline">CTX</code> lacks sufficient relevance and <code class="code-inline">HST</code> wins the comparison (<code class="code-inline">HST &gt; CTX</code>).</strong> Evicted memories in <code class="code-inline">HST</code> apply a <strong>batch time-decay weighting</strong> so more recently evicted dialogue turns outrank older, stale exchanges.
+                </p>
+            </section>
+
+            <!-- Section III -->
+            <section class="pt-4">
+                <div class="flex items-center gap-4 mb-5">
+                    <div class="h-px flex-1 hairline border-t"></div>
+                    <span class="text-ember text-xs font-sans tracking-[0.2em] uppercase">Section III</span>
+                    <div class="h-px flex-1 hairline border-t"></div>
+                </div>
+                <h2 class="font-display font-semibold text-2xl sm:text-3xl leading-snug mb-5">
+                    III. Two-Repository Release, Tri-Path Tool Calling &amp; Built-In Tools
+                </h2>
+                <p>
+                    To keep the base installation lean, fast to set up, and free of audio-driver friction on every operating system, C.A.T.S. is released across <strong>two dedicated repositories</strong> under the Project Prometheus Framework GitHub organization:
+                </p>
+                <div class="my-5 grid grid-cols-1 sm:grid-cols-2 gap-3 font-sans text-xs sm:text-[13px]">
+                    <div class="p-4 rounded-lg border-2 border-ember elevated-card">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-ember mb-1">Core Text &amp; Tool Harness</p>
+                        <p class="font-display font-bold text-xl mb-1"><code class="code-inline">cats</code></p>
+                        <p style="color: var(--text-secondary);">The foundational CPU tutor runtime: bounded 3K&rarr;1.5K memory, dual Q+A <code class="code-inline">CTX</code>/<code class="code-inline">HST</code> gatekeeper, glass-box Monitoring tab, clean shutdown lifecycle, and all three Tri-Path reference tools.</p>
+                    </div>
+                    <div class="p-4 rounded-lg border hairline surface-box">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.16em] mb-1" style="color: var(--text-muted);">Hands-Free Speech Edition</p>
+                        <p class="font-display font-bold text-xl mb-1"><code class="code-inline">cats-voice</code></p>
+                        <p style="color: var(--text-secondary);">Extends the core runtime with a <span class="cite-mention" data-comp="speech"><strong>100% offline talking-and-listening loop</strong></span>—browser Voice Activity Detection (<code class="code-inline">VAD</code>) with echo cancellation, local Automated Speech Recognition (<code class="code-inline">ASR</code>), and local <code class="code-inline">.onnx</code> text-to-speech voice synthesis.</p>
+                    </div>
+                </div>
+
+                <h3 class="font-display font-bold text-xl mt-6 mb-2">Generic Tri-Path Tool Calling</h3>
+                <p>
+                    Any external program dropped into <code class="code-inline">tools/&lt;tool_name&gt;/app.py</code> can extend a character tutor beyond basic conversation through three standardized, suffix-routed interaction paths—spanning passive handoff, data-driven feedback, and real-time software control—all anchored inside the stateful synchronous session:
+                </p>
+                <div class="my-5 grid grid-cols-1 sm:grid-cols-3 gap-3 font-sans text-xs">
+                    <div class="p-4 rounded-lg border hairline elevated-card">
+                        <p class="font-bold uppercase tracking-wider text-ember mb-1.5">1. Launch Mode <span class="font-normal opacity-70">(Default)</span></p>
+                        <p style="color: var(--text-secondary);">Spawns a standalone external program and yields control passively while the user works inside it, reloading workspace state cleanly once the tool closes.</p>
+                    </div>
+                    <div class="p-4 rounded-lg border hairline elevated-card">
+                        <p class="font-bold uppercase tracking-wider text-ember mb-1.5">2. Analysis Mode <span class="font-normal opacity-70">(*_ANALYSIS)</span></p>
+                        <p style="color: var(--text-secondary);">Runs a deterministic script or assessment UI, captures its structured <code class="code-inline">stdout</code> report, and automatically triggers a second inference pass so the tutor delivers grounded feedback.</p>
+                    </div>
+                    <div class="p-4 rounded-lg border hairline elevated-card">
+                        <p class="font-bold uppercase tracking-wider text-ember mb-1.5">3. Live Mode <span class="font-normal opacity-70">(*_LIVE)</span></p>
+                        <p style="color: var(--text-secondary);">Maintains bidirectional live feedback between the tutor and an active external program over core REST/SSE bridges—supporting live document study, external apps, or connected devices.</p>
+                    </div>
+                </div>
+
+                <h3 class="font-display font-bold text-xl mt-7 mb-2">Three Built-In Reference Tools (One per Pathway)</h3>
+
+                <div class="space-y-4 font-sans my-4">
+                    <!-- Character_Builder -->
+                    <div class="p-5 rounded-xl border hairline surface-box">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <h4 class="font-display font-bold text-xl"><span class="cite-mention" data-comp="builder">Character_Builder</span></h4>
+                            <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded bg-ember-soft text-ember">Built-In &bull; Pathway 1: Launch Mode</span>
+                        </div>
+                        <p class="font-serif text-sm sm:text-base mb-3" style="color: var(--text-secondary);">
+                            The visual glass-box studio (<code class="code-inline">tools/character_builder/</code>) allowing domain experts to assemble, edit, import, and export complete tutor profiles inside <code class="code-inline">./characters/characters.json</code> without editing raw JSON. Auto-scans <code class="code-inline">./models/</code> and <code class="code-inline">./characters/</code> to configure:
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs" style="color: var(--text-secondary);">
+                            <div class="p-2.5 rounded border hairline elevated-card"><strong class="text-[var(--text-primary)]">Identity &amp; UX:</strong> Unique tutor name, starter system-prompt template, and optional <code class="code-inline">wait_message</code> during payload rebuilding.</div>
+                            <div class="p-2.5 rounded border hairline elevated-card"><strong class="text-[var(--text-primary)]">Model &amp; Knowledge:</strong> <code class="code-inline">base_model</code> (<code class="code-inline">.gguf</code>), optional <code class="code-inline">adapter_path</code> (LoRA), domain FAQ <code class="code-inline">knowledge_path</code> (<code class="code-inline">.json</code>), plus <code class="code-inline">voice</code> in <code class="code-inline">cats-voice</code>.</div>
+                            <div class="p-2.5 rounded border hairline elevated-card"><strong class="text-[var(--text-primary)]">Persona &amp; Memory Editor:</strong> System instructions, dynamic <code class="code-inline">&lt;core_memory&gt;</code> Q&amp;A editor, tool trigger rules, and safe <code class="code-inline">/api/shutdown</code> return to main chat.</div>
+                            <div class="p-2.5 rounded border hairline elevated-card"><strong class="text-[var(--text-primary)]">Portable Tutor Import / Export:</strong> Exports self-contained domain tutor profiles and curated FAQ bundles—ready to share on Hugging Face without bundling base model weights.</div>
+                        </div>
+                    </div>
+
+                    <!-- system_ANALYSIS -->
+                    <div class="p-5 rounded-xl border hairline surface-box">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <h4 class="font-display font-bold text-xl"><span class="cite-mention" data-comp="sysanalysis">system_ANALYSIS</span></h4>
+                            <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded bg-ember-soft text-ember">Built-In &bull; Pathway 2: Analysis Mode</span>
+                        </div>
+                        <p class="font-serif text-sm sm:text-base mb-3" style="color: var(--text-secondary);">
+                            The lightweight zero-dependency reference implementation for <em>Analysis Mode</em> (<code class="code-inline">tools/system_ANALYSIS/</code>). Demonstrates how Python logic performs deterministic computation and historical comparison before handing compact, hallucination-free results to a small local LLM:
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs" style="color: var(--text-secondary);">
+                            <div class="p-2.5 rounded border hairline elevated-card"><strong class="text-[var(--text-primary)]">Full Workspace Audit:</strong> Inspects chat <code class="code-inline">.gguf</code> models, <code class="code-inline">models/embedding/</code> status, LoRA adapters, tutor core/FAQ counts, broken paths, installed tools, and Knowledge LIVE index counts.</div>
+                            <div class="p-2.5 rounded border hairline elevated-card"><strong class="text-[var(--text-primary)]">Stateful Scan Diffing:</strong> Persists bounded snapshots in <code class="code-inline">scan_history.json</code>; reports an initial baseline on Scan #1 and deterministic added/removed/resolved diffs on every subsequent scan.</div>
+                        </div>
+                    </div>
+
+                    <!-- Knowledge_LIVE -->
+                    <div class="p-5 rounded-xl border hairline surface-box">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <h4 class="font-display font-bold text-xl"><span class="cite-mention" data-comp="klive">Knowledge_LIVE</span></h4>
+                            <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded bg-ember-soft text-ember">Built-In &bull; Pathway 3: Live Mode (:5050)</span>
+                        </div>
+                        <p class="font-serif text-sm sm:text-base mb-3" style="color: var(--text-secondary);">
+                            The flagship application of <em>Live Mode</em> (<code class="code-inline">tools/knowledge_LIVE/</code>)—a document-level study engine that moves beyond static FAQ pairs so users can register, toggle, delete, and actively study full documents with their tutor in real time, loading <strong>zero duplicate models into RAM</strong>:
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs" style="color: var(--text-secondary);">
+                            <div class="p-2.5 rounded border hairline elevated-card"><strong class="text-[var(--text-primary)]">Shared Main-App Bridges (<code class="code-inline">:8000</code>):</strong> Reuses core embeddings (<code class="code-inline">/api/embeddings</code>, batch 50), pre/post-turn state sync (<code class="code-inline">/api/session/state</code>), and SSE streaming (<code class="code-inline">/api/tool/rag_chat</code>).</div>
+                            <div class="p-2.5 rounded border hairline elevated-card"><strong class="text-[var(--text-primary)]">Inspectable Flat Storage:</strong> Parses <code class="code-inline">.pdf</code>, <code class="code-inline">.docx</code>, <code class="code-inline">.txt</code>, or pasted text via sentence chunking (<strong>800 chars, 2-sentence overlap</strong>) into plain <code class="code-inline">knowledge_db.jsonl</code> + <code class="code-inline">knowledge_vectors.npy</code>.</div>
+                            <div class="p-2.5 rounded border hairline elevated-card"><strong class="text-[var(--text-primary)]">Live Document Governance:</strong> Instant per-document active/inactive toggle (<code class="code-inline">PATCH</code>) and clean vector-slicing deletion (<code class="code-inline">DELETE</code>) removing disk files immediately.</div>
+                            <div class="p-2.5 rounded border hairline elevated-card"><strong class="text-[var(--text-primary)]">Unified 3-Way Gatekeeper:</strong> Cosine-ranks active <code class="code-inline">DOC</code> + <code class="code-inline">HST</code> + <code class="code-inline">CTX</code> together; selects <strong>Top 3 matches (&gt;0.35)</strong> without re-injecting <code class="code-inline">CTX</code>, streaming exact source chunks &amp; counts to the UI.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section IV: Usage Guide for Domain Experts -->
+            <section class="pt-4">
+                <div class="flex items-center gap-4 mb-5">
+                    <div class="h-px flex-1 hairline border-t"></div>
+                    <span class="text-ember text-xs font-sans tracking-[0.2em] uppercase">Section IV</span>
+                    <div class="h-px flex-1 hairline border-t"></div>
+                </div>
+                <h2 class="font-display font-semibold text-2xl sm:text-3xl leading-snug mb-5">
+                    IV. Guide for Domain Experts: How to Shape &amp; Share a Tutor
+                </h2>
+                <p>
+                    Once the runtime and tools are in place, domain experts (educators, researchers, specialists) do not need GPU clusters to build a trustworthy tutor. C.A.T.S. supports a progressive knowledge-stacking workflow that moves upward only when a simpler, more editable layer reaches its limit:
+                </p>
+
+                <div class="my-6 space-y-3 font-sans text-xs sm:text-[13px]">
+                    <div class="p-4 rounded-lg border hairline border-l-4 border-l-ember elevated-card">
+                        <div class="flex flex-wrap justify-between gap-2 mb-1">
+                            <strong>Tier 1a &mdash; Model Selection, <code class="code-inline">&lt;core_memory&gt;</code> &amp; System Instruction</strong>
+                            <span class="text-[10px] uppercase tracking-wider text-ember font-semibold">Default &bull; Instant</span>
+                        </div>
+                        <p style="color: var(--text-secondary);">Inside <em>Character_Builder</em>, authors craft the tutor&rsquo;s voice, pedagogical boundaries, and foundational Q&amp;A examples (pinned permanently in the KV prefix)—and swap freely among local base models to match their subject.</p>
+                    </div>
+
+                    <div class="p-4 rounded-lg border hairline border-l-4 border-l-ember elevated-card">
+                        <div class="flex flex-wrap justify-between gap-2 mb-1">
+                            <strong>Tier 1b &mdash; Pre-Seeded Domain FAQ in <code class="code-inline">HST</code> (RA-ICL)</strong>
+                            <span class="text-[10px] uppercase tracking-wider text-ember font-semibold">Default &bull; Portable</span>
+                        </div>
+                        <p style="color: var(--text-secondary);">Assign a curated domain FAQ <code class="code-inline">.json</code> to <code class="code-inline">knowledge_path</code>. Before Turn 1, those verified Q&amp;As pre-populate <code class="code-inline">HST</code> (with automatic local vector caching)—functioning as if the tutor had already discussed and evicted domain knowledge into memory, surfaced selectively by the <code class="code-inline">CTX</code> vs. <code class="code-inline">HST</code> gatekeeper.</p>
+                    </div>
+
+                    <div class="p-4 rounded-lg border hairline border-l-4 border-l-ember elevated-card">
+                        <div class="flex flex-wrap justify-between gap-2 mb-1">
+                            <strong>Tier 1c &mdash; Document-Level Study via <code class="code-inline">Knowledge_LIVE</code></strong>
+                            <span class="text-[10px] uppercase tracking-wider text-ember font-semibold">Default &bull; On Demand</span>
+                        </div>
+                        <p style="color: var(--text-secondary);">Register full PDFs, DOCX files, or notes directly inside <em>Knowledge_LIVE</em> so learners can study primary documents beyond static FAQ pairs—with transparent chunk-level source provenance.</p>
+                    </div>
+
+                    <div class="p-4 rounded-lg border hairline border-l-4 border-l-[#6DA4B8] surface-box">
+                        <div class="flex flex-wrap justify-between gap-2 mb-1">
+                            <strong>Tier 2 &mdash; Hot-Swappable <code class="code-inline">LoRA</code> Adapters (<code class="code-inline">adapter_path</code>)</strong>
+                            <span class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--text-muted);">Optional Escalation</span>
+                        </div>
+                        <p style="color: var(--text-secondary);">Attach lightweight LoRA adapters over frozen GGUF weights strictly when narrow formatting, classification, or style rules exceed prompting and retrieval.</p>
+                    </div>
+
+                    <div class="p-4 rounded-lg border hairline border-l-4 border-l-[#7C7265] surface-box opacity-85">
+                        <div class="flex flex-wrap justify-between gap-2 mb-1">
+                            <strong>Tier 3 &mdash; Static Domain Pretraining from Scratch</strong>
+                            <span class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--text-muted);">Deliberately Avoided</span>
+                        </div>
+                        <p style="color: var(--text-secondary);">Avoided for everyday institutional text due to GPU cost, frozen outdated facts, and rapid base-model turnover.</p>
+                    </div>
+                </div>
+
+                <!-- Open-Source Commons Split -->
+                <div class="my-6 p-5 rounded-xl border hairline surface-box font-sans text-xs sm:text-[13px]">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-ember mb-2">Open-Source Commons Separation</p>
+                    <p class="font-serif text-sm sm:text-base mb-3" style="color: var(--text-secondary);">
+                        To keep codebases clean and weights decoupled from source control, the Project Prometheus Framework ecosystem divides community contributions across two platforms:
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="p-3 rounded-lg border hairline elevated-card">
+                            <strong class="block mb-1">GitHub &mdash; Code, Tools &amp; Packaging</strong>
+                            <span style="color: var(--text-secondary);">Core runtimes (<code class="code-inline">cats</code>, <code class="code-inline">cats-voice</code>), community Tri-Path tools, bug reports, benchmarks, and standalone offline software installers for non-technical users.</span>
+                        </div>
+                        <div class="p-3 rounded-lg border hairline elevated-card">
+                            <strong class="block mb-1">Hugging Face &mdash; Data Assets &amp; Curated Links</strong>
+                            <span style="color: var(--text-secondary);">Exported domain tutor packs, curated FAQ JSONs, local <code class="code-inline">.onnx</code> voice packs, LoRA adapters, and recommended links to compatible third-party <code class="code-inline">.gguf</code> models.</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section V: Three Resulting Outcomes -->
+            <section class="pt-4">
+                <div class="flex items-center gap-4 mb-5">
+                    <div class="h-px flex-1 hairline border-t"></div>
+                    <span class="text-ember text-xs font-sans tracking-[0.2em] uppercase">Section V</span>
+                    <div class="h-px flex-1 hairline border-t"></div>
+                </div>
+                <h2 class="font-display font-semibold text-2xl sm:text-3xl leading-snug mb-5">
+                    V. Three Resulting Outcomes
+                </h2>
+                <p>
+                    When the stateful runtime, modular folders, built-in tools, and domain-expert curation stack come together, C.A.T.S. delivers three distinct outcomes:
+                </p>
+
+                <div class="my-6 space-y-4 font-sans">
+                    <div class="p-5 rounded-xl border hairline elevated-card">
+                        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-ember mb-1">Outcome 01 &bull; Domain Curation</p>
+                        <h3 class="font-display font-bold text-2xl mb-1.5">Load a <em>Tutor</em>, Not a Raw <em>Model</em></h3>
+                        <p class="font-serif text-sm sm:text-base" style="color: var(--text-secondary);">Users select a verified, expert-built domain tutor—each combining its own curated persona, knowledge stack, optional voice, and tools—rather than configuring raw base weights directly.</p>
+                    </div>
+
+                    <div class="p-5 rounded-xl border hairline elevated-card">
+                        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-ember mb-1">Outcome 02 &bull; Extensible Agency</p>
+                        <h3 class="font-display font-bold text-2xl mb-1.5">Beyond Chat: Tri-Path Environment Interaction</h3>
+                        <p class="font-serif text-sm sm:text-base" style="color: var(--text-secondary);">Through standardized Launch (passive handoff), Analysis (deterministic data reading to synthesize feedback), and Live (real-time interactive feedback and control) pathways, community-built modules under <code class="code-inline">tools/</code> extend the stateful synchronous tutor directly into real environments.</p>
+                    </div>
+
+                    <div class="p-5 rounded-xl border hairline elevated-card">
+                        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-ember mb-1">Outcome 03 &bull; Transparency &amp; Privacy</p>
+                        <h3 class="font-display font-bold text-2xl mb-1.5">Glass-Box AI Literacy &amp; 100% Offline Privacy</h3>
+                        <p class="font-serif text-sm sm:text-base" style="color: var(--text-secondary);">By exposing every architectural layer—system prompt, active token buffer (~1.5K&rarr;3K/4K), <code class="code-inline">CTX</code> vs. <code class="code-inline">HST</code> RAG decisions, and retrieved <code class="code-inline">DOC</code> chunks—while allowing users to swap models and tune prompts directly, C.A.T.S. lets everyday learners observe firsthand how distinct models respond differently to the same prompt and context. That hands-on transparency transforms LLM use into genuine AI literacy unavailable behind opaque online APIs—entirely offline on owned hardware.</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Bridge: Stacked Top Text + Centered Button Row (Organization Pages Only) -->
+                <div class="my-8 p-6 rounded-xl border hairline surface-box font-sans flex flex-col items-center text-center gap-4">
+                    <div>
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-ember">Explore Project Prometheus Framework</p>
+                        <p class="font-serif text-sm sm:text-base mt-1 max-w-xl mx-auto" style="color: var(--text-secondary);">Browse the codebases on GitHub or community tutor assets and curated model links on Hugging Face.</p>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-2.5 text-xs font-medium">
+                        <a href="philosophy-driven-mission.html" class="px-4 py-2 rounded-lg border hairline elevated-card hover-border-ember transition-colors">Philosophy &rarr;</a>
+                        <a href="data-driven-mission.html" class="px-4 py-2 rounded-lg border hairline elevated-card hover-border-ember transition-colors">Data Evidence &rarr;</a>
+                        <a href="https://github.com/Project-Prometheus-Framework" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-ember text-white hover:opacity-90 transition-opacity">GitHub Org &nearr;</a>
+                        <a href="https://huggingface.co/Project-Prometheus-Framework" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg border hairline elevated-card hover-border-ember transition-colors">Hugging Face &nearr;</a>
+                    </div>
+                </div>
+            </section>
+
+            <div class="pt-4 pb-2 flex items-center justify-center gap-3 text-ember" aria-hidden="true">
+                <span class="w-8 h-px bg-current opacity-40"></span>
+                <span class="font-display text-lg">&#10070;</span>
+                <span class="w-8 h-px bg-current opacity-40"></span>
+            </div>
+        </article>
+
+        <!-- Interactive Companion Dossier: C.A.T.S. -->
+        <aside class="mt-14 pt-12 border-t hairline space-y-16">
+
+            <!-- Part I: Architectural Tradeoffs Matrix -->
+            <section aria-labelledby="tradeoffs-heading">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                    <div>
+                        <p class="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-ember mb-1.5">Companion Dossier &bull; Part I</p>
+                        <h3 id="tradeoffs-heading" class="font-display text-3xl sm:text-4xl font-semibold">Key Engineering Tradeoffs</h3>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 font-sans text-xs">
+                        <button type="button" onclick="filterTradeoffs('all')" class="tr-filter px-3 py-1.5 rounded-full border hairline font-medium cursor-pointer transition-all" data-filter="all">All Tradeoffs</button>
+                        <button type="button" onclick="filterTradeoffs('memory')" class="tr-filter px-3 py-1.5 rounded-full border hairline font-medium cursor-pointer transition-all" data-filter="memory">Memory &amp; KV</button>
+                        <button type="button" onclick="filterTradeoffs('tools')" class="tr-filter px-3 py-1.5 rounded-full border hairline font-medium cursor-pointer transition-all" data-filter="tools">Tools &amp; Speech</button>
+                        <button type="button" onclick="filterTradeoffs('knowledge')" class="tr-filter px-3 py-1.5 rounded-full border hairline font-medium cursor-pointer transition-all" data-filter="knowledge">Knowledge Stack</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                    <div class="tr-card p-5 sm:p-6 rounded-xl border hairline surface-box" data-category="memory">
+                        <span class="inline-block font-sans text-[11px] font-semibold uppercase tracking-widest text-ember mb-3">01 &bull; Context Window Strategy</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:border-r hairline sm:pr-4">
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">Rejected Alternative</p>
+                                <p class="font-serif text-sm leading-relaxed">Unbounded growing context (stalls CPUs) or blind truncation (drops persona &amp; early facts).</p>
+                            </div>
+                            <div>
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">C.A.T.S. Choice</p>
+                                <p class="font-serif text-sm leading-relaxed">3,000 trigger cuts older half to <code class="code-inline">HST</code>, rebuilds to ~1,500 after pinned Core Memory inside a 4,096 crash buffer.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tr-card p-5 sm:p-6 rounded-xl border hairline surface-box" data-category="memory">
+                        <span class="inline-block font-sans text-[11px] font-semibold uppercase tracking-widest text-ember mb-3">02 &bull; Retrieval Cadence</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:border-r hairline sm:pr-4">
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">Rejected Alternative</p>
+                                <p class="font-serif text-sm leading-relaxed">Running RAG unconditionally on every prompt (bloats tokens &amp; breaks KV cache hits).</p>
+                            </div>
+                            <div>
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">C.A.T.S. Choice</p>
+                                <p class="font-serif text-sm leading-relaxed">Dual Q+A <code class="code-inline">CTX</code> vs. <code class="code-inline">HST</code> gatekeeper triggers RAG only when <code class="code-inline">HST</code> beats active context, weighted with batch time decay.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tr-card p-5 sm:p-6 rounded-xl border hairline surface-box" data-category="tools">
+                        <span class="inline-block font-sans text-[11px] font-semibold uppercase tracking-widest text-ember mb-3">03 &bull; Document RAG &amp; Tool Memory</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:border-r hairline sm:pr-4">
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">Rejected Alternative</p>
+                                <p class="font-serif text-sm leading-relaxed">Heavy external vector DB servers &amp; loading a duplicate LLM/embedding model inside each tool.</p>
+                            </div>
+                            <div>
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">C.A.T.S. Choice</p>
+                                <p class="font-serif text-sm leading-relaxed"><code class="code-inline">Knowledge_LIVE</code> reuses core <code class="code-inline">:8000</code> API bridges over flat <code class="code-inline">.jsonl</code> + <code class="code-inline">.npy</code> files (zero duplicate RAM), while <code class="code-inline">cats-voice</code> isolates audio dependencies.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tr-card p-5 sm:p-6 rounded-xl border hairline surface-box" data-category="knowledge">
+                        <span class="inline-block font-sans text-[11px] font-semibold uppercase tracking-widest text-ember mb-3">04 &bull; Domain Adaptation Layer</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:border-r hairline sm:pr-4">
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">Rejected Alternative</p>
+                                <p class="font-serif text-sm leading-relaxed">Mandatory LoRA fine-tuning or custom pretraining for every new subject or institution.</p>
+                            </div>
+                            <div>
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">C.A.T.S. Choice</p>
+                                <p class="font-serif text-sm leading-relaxed">Weight-free stack first (model selection &amp; <code class="code-inline">&lt;core_memory&gt;</code> &rarr; FAQ in <code class="code-inline">HST</code> &rarr; <code class="code-inline">Knowledge_LIVE</code>), exported as portable tutor packs; LoRA strictly optional.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Part II: Interactive Component Index (3x3 Grid) -->
+            <section aria-labelledby="comp-heading">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+                    <div>
+                        <p class="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-ember mb-1.5">Companion Dossier &bull; Part II</p>
+                        <h3 id="comp-heading" class="font-display text-3xl sm:text-4xl font-semibold">Interactive Component Index</h3>
+                        <p class="font-serif text-sm sm:text-base mt-1" style="color: var(--text-secondary);">Select any component to highlight its design specification inside the article above.</p>
+                    </div>
+                    <button type="button" id="clear-highlight-btn" onclick="clearHighlight()" class="hidden self-start sm:self-auto px-3 py-1.5 rounded-lg border hairline text-xs font-sans uppercase tracking-wider hover-border-ember transition-colors cursor-pointer">
+                        Clear Highlight
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    <button type="button" onclick="highlightComp('matrix', this)" class="comp-card text-left p-4 rounded-xl border hairline elevated-card hover-border-ember cursor-pointer">
+                        <div class="font-display font-bold text-lg mb-1">2&times;2 Execution Matrix</div>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Stateful synchronous (C.A.T.S.) vs. stateless asynchronous (D.O.G.S.) CPU optimization.</p>
+                    </button>
+                    <button type="button" onclick="highlightComp('runtime', this)" class="comp-card text-left p-4 rounded-xl border hairline elevated-card hover-border-ember cursor-pointer">
+                        <div class="font-display font-bold text-lg mb-1">llama.cpp &amp; Gemma 4</div>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Model-agnostic GGUF CPU inference defaulting to Gemma 4 E2B / E4B.</p>
+                    </button>
+                    <button type="button" onclick="highlightComp('topology', this)" class="comp-card text-left p-4 rounded-xl border hairline elevated-card hover-border-ember cursor-pointer">
+                        <div class="font-display font-bold text-lg mb-1">1 Front / 1 Back / 3 Folders</div>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Zero-dependency vanilla web UI + WebSocket backend over models/, characters/, tools/.</p>
+                    </button>
+                    <button type="button" onclick="highlightComp('eviction', this)" class="comp-card text-left p-4 rounded-xl border hairline elevated-card hover-border-ember cursor-pointer">
+                        <div class="font-display font-bold text-lg mb-1">3K&rarr;1.5K Half-Cut Eviction</div>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Preserves &lt;core_memory&gt; prefix, cuts older half to HST inside 4,096 ceiling.</p>
+                    </button>
+                    <button type="button" onclick="highlightComp('gatekeeper', this)" class="comp-card text-left p-4 rounded-xl border hairline elevated-card hover-border-ember cursor-pointer">
+                        <div class="font-display font-bold text-lg mb-1">Dual Q+A CTX vs. HST</div>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Triggers RAG selectively only when HST wins, with FAQ caching &amp; batch time decay.</p>
+                    </button>
+                    <button type="button" onclick="highlightComp('speech', this)" class="comp-card text-left p-4 rounded-xl border hairline elevated-card hover-border-ember cursor-pointer">
+                        <div class="font-display font-bold text-lg mb-1">Local Speech (cats-voice)</div>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Dedicated companion repo adding 100% offline VAD + local ASR + .onnx TTS.</p>
+                    </button>
+                    <button type="button" onclick="highlightComp('builder', this)" class="comp-card text-left p-4 rounded-xl border hairline elevated-card hover-border-ember cursor-pointer">
+                        <div class="font-display font-bold text-lg mb-1">Character_Builder</div>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Pathway 1 (Launch) studio editing characters.json, &lt;core_memory&gt; &amp; tutor import/export.</p>
+                    </button>
+                    <button type="button" onclick="highlightComp('sysanalysis', this)" class="comp-card text-left p-4 rounded-xl border hairline elevated-card hover-border-ember cursor-pointer">
+                        <div class="font-display font-bold text-lg mb-1">system_ANALYSIS</div>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Pathway 2 (Analysis) workspace scanner with deterministic scan_history.json diffing.</p>
+                    </button>
+                    <button type="button" onclick="highlightComp('klive', this)" class="comp-card text-left p-4 rounded-xl border hairline elevated-card hover-border-ember cursor-pointer">
+                        <div class="font-display font-bold text-lg mb-1">Knowledge_LIVE (:5050)</div>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Pathway 3 (Live) shared-RAM document RAG (JSONL/.npy, top-3 &gt;0.35 across DOC/HST/CTX).</p>
+                    </button>
+                </div>
+            </section>
+        </aside>
+    </main>
+
+    <!-- =========================================================================
+         PANEL 2: D.O.G.S. DEDICATED SYSTEM DESIGN
+         ========================================================================= -->
+    <main id="panel-dogs" role="tabpanel" aria-labelledby="tab-sys-dogs" class="system-panel max-w-4xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14 pb-20">
+
+        <header class="max-w-3xl mx-auto text-center mb-10 sm:mb-12">
+            <div class="inline-flex items-center gap-2 mb-4">
+                <span class="font-sans text-[11px] sm:text-xs font-semibold tracking-[0.18em] uppercase text-ember">
+                    DETERMINISTIC OPERATIONAL &amp; GENERATIVE SYSTEM &bull; STATELESS ASYNCHRONOUS DESIGN
+                </span>
+            </div>
+
+            <h1 class="font-display font-semibold text-4xl sm:text-5xl lg:text-[3.85rem] leading-[1.08] tracking-tight mb-5">
+                Inside D.O.G.S.: Modular Local Pipelines &amp; Direct Inquiry for Consumer CPUs
+            </h1>
+
+            <p class="font-serif italic text-lg sm:text-2xl leading-relaxed max-w-2xl mx-auto mb-7" style="color: var(--text-secondary);">
+                Architecture of a headless, stateless execution engine uniting open-ended prompt inquiry, Plan&rarr;Verify tool chaining, native-token map-reduce summarization, and document-level RAG / RA-ICL
+            </p>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 text-xs font-sans tracking-wider uppercase py-3 border-y hairline" style="color: var(--text-muted);">
+                <span>By <strong class="font-semibold text-[var(--text-primary)]">FJ</strong></span>
+                <span aria-hidden="true">&bull;</span>
+                <span>8 Min Read</span>
+                <span aria-hidden="true">&bull;</span>
+                <span>Project Prometheus Framework</span>
+            </div>
+        </header>
+
+        <!-- Plate I: D.O.G.S. Architecture SVG -->
+        <figure class="my-10 sm:my-14">
+            <div class="p-3 sm:p-5 rounded-xl border hairline surface-box shadow-sm">
+                <div class="rounded-lg overflow-hidden border hairline bg-[#181715]">
+                    <svg viewBox="0 0 960 410" class="w-full h-auto block" role="img" aria-label="D.O.G.S. architecture diagram showing Layer 1 Task Envelope and Plan-to-Verify Router branching into Direct Model Inquiry or Modular Tool-Chain Execution, Layer 2 Shared Context Bus with the five built-in tools (read_attachment, create_attachment, summarize, register_db, retrieve_db) over ChromaDB tri-collections, Local ModelManager with Native-Token Continuous Transformation, and a bottom strip illustrating pluggable UI/email interfaces and optional Standalone Apps and A/B Arena extensions.">
+                        <rect width="960" height="410" fill="#181715"/>
+
+                        <!-- Primary Core Frames (Layers 1 & 2) -->
+                        <rect x="24" y="24" width="275" height="230" rx="8" fill="#1E232B" stroke="#4A6073" stroke-width="1.3"/>
+                        <rect x="322" y="24" width="320" height="230" rx="8" fill="#1C2120" stroke="#4B7A6D" stroke-width="1.3"/>
+                        <rect x="665" y="24" width="271" height="230" rx="8" fill="#241E1B" stroke="#A65E3D" stroke-width="1.3"/>
+                        <!-- Bottom Pluggable Boundary Strip (Layers 3 & 4) -->
+                        <rect x="24" y="278" width="912" height="108" rx="8" fill="#1F1D1B" stroke="#6E655B" stroke-width="1.2" stroke-dasharray="4 4"/>
+
+                        <!-- Section Headers -->
+                        <text x="40" y="47" fill="#89B4C4" font-family="Inter, sans-serif" font-size="10" font-weight="700" letter-spacing="1.5">1. ENVELOPE &amp; DUAL-PATH ROUTER</text>
+                        <text x="338" y="47" fill="#72B8A3" font-family="Inter, sans-serif" font-size="10" font-weight="700" letter-spacing="1.5">2. SHARED CONTEXT &amp; 5 BUILT-IN TOOLS</text>
+                        <text x="681" y="47" fill="#E69A4C" font-family="Inter, sans-serif" font-size="10" font-weight="700" letter-spacing="1.5">3. LOCAL ENGINE &amp; NATIVE TOKENS</text>
+                        <text x="40" y="300" fill="#D4AF6A" font-family="Inter, sans-serif" font-size="10" font-weight="700" letter-spacing="1.5">PLUGGABLE TOOL CONTRACT, INTERFACE ADAPTERS &amp; HIGHER-ORDER EXTENSIONS</text>
+
+                        <!-- Box 1: Envelope + Plan/Verify + Dual Path -->
+                        <rect x="40" y="64" width="243" height="38" rx="4" fill="#2C4257" stroke="#6DA4B8"/>
+                        <text x="161" y="81" text-anchor="middle" fill="#EAE5DC" font-family="Inter, sans-serif" font-size="11" font-weight="700">Compact Task Envelope</text>
+                        <text x="161" y="95" text-anchor="middle" fill="#B6D3DF" font-family="Inter, sans-serif" font-size="9">SUBJECT + ATTACHMENTS + 1st Paragraph</text>
+
+                        <rect x="40" y="112" width="243" height="46" rx="4" fill="#232B33" stroke="#89B4C4"/>
+                        <text x="161" y="131" text-anchor="middle" fill="#EAE5DC" font-family="Inter, sans-serif" font-size="10.5" font-weight="700">Plan &rarr; Verify Router (or Override)</text>
+                        <text x="161" y="146" text-anchor="middle" fill="#A9C5D0" font-family="Inter, sans-serif" font-size="9">Temp 0.1 &bull; 2&times; self-correct &bull; hard whitelist</text>
+
+                        <rect x="40" y="170" width="116" height="42" rx="4" fill="#2E221D" stroke="#E06D44"/>
+                        <text x="98" y="188" text-anchor="middle" fill="#F6D5C4" font-family="Inter, sans-serif" font-size="10" font-weight="700">Direct Inquiry</text>
+                        <text x="98" y="202" text-anchor="middle" fill="#D5B2A2" font-family="Inter, sans-serif" font-size="8.8">Chain = [] (0 tools)</text>
+
+                        <rect x="167" y="170" width="116" height="42" rx="4" fill="#243B34" stroke="#68B09A"/>
+                        <text x="225" y="188" text-anchor="middle" fill="#DCEFE8" font-family="Inter, sans-serif" font-size="10" font-weight="700">Tool Chain</text>
+                        <text x="225" y="202" text-anchor="middle" fill="#A0CEBF" font-family="Inter, sans-serif" font-size="8.8">Verified sequence</text>
+
+                        <text x="161" y="236" text-anchor="middle" fill="#9FA8B3" font-family="Inter, sans-serif" font-size="9.2">Open-ended prompts or deterministic chains</text>
+
+                        <!-- Box 2: Shared Context Bus & 5 Essential Tools -->
+                        <rect x="338" y="64" width="288" height="32" rx="4" fill="#233238" stroke="#6DA4B8"/>
+                        <text x="482" y="84" text-anchor="middle" fill="#EAE5DC" font-family="Inter, sans-serif" font-size="9.8" font-weight="700">Shared Context (working_text &bull; docs &bull; reply)</text>
+
+                        <!-- Row 1: I/O Tools -->
+                        <rect x="338" y="104" width="138" height="40" rx="4" fill="#232220" stroke="#9C9286"/>
+                        <text x="407" y="121" text-anchor="middle" fill="#EAE5DC" font-family="Inter, sans-serif" font-size="10" font-weight="700">read_attachment</text>
+                        <text x="407" y="135" text-anchor="middle" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="8.6">Digital + RapidOCR</text>
+
+                        <rect x="488" y="104" width="138" height="40" rx="4" fill="#232220" stroke="#9C9286"/>
+                        <text x="557" y="121" text-anchor="middle" fill="#EAE5DC" font-family="Inter, sans-serif" font-size="10" font-weight="700">create_attachment</text>
+                        <text x="557" y="135" text-anchor="middle" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="8.6">Deferred flush export</text>
+
+                        <!-- Row 2: Domain-Logic Tools -->
+                        <rect x="338" y="152" width="90" height="44" rx="4" fill="#2E221D" stroke="#E06D44"/>
+                        <text x="383" y="170" text-anchor="middle" fill="#F6D5C4" font-family="Inter, sans-serif" font-size="9.8" font-weight="700">summarize</text>
+                        <text x="383" y="185" text-anchor="middle" fill="#D5B2A2" font-family="Inter, sans-serif" font-size="8.4">Map-Reduce</text>
+
+                        <rect x="437" y="152" width="90" height="44" rx="4" fill="#1F332C" stroke="#72B8A3"/>
+                        <text x="482" y="170" text-anchor="middle" fill="#DCEFE8" font-family="Inter, sans-serif" font-size="9.8" font-weight="700">register_db</text>
+                        <text x="482" y="185" text-anchor="middle" fill="#A0CEBF" font-family="Inter, sans-serif" font-size="8.4">3-Way Ingest</text>
+
+                        <rect x="536" y="152" width="90" height="44" rx="4" fill="#1F332C" stroke="#72B8A3"/>
+                        <text x="581" y="170" text-anchor="middle" fill="#DCEFE8" font-family="Inter, sans-serif" font-size="9.8" font-weight="700">retrieve_db</text>
+                        <text x="581" y="185" text-anchor="middle" fill="#A0CEBF" font-family="Inter, sans-serif" font-size="8.4">RAG + RA-ICL</text>
+
+                        <!-- Row 3: Tri-Collection Store -->
+                        <rect x="338" y="204" width="288" height="36" rx="4" fill="#26221C" stroke="#D4AF6A"/>
+                        <text x="482" y="220" text-anchor="middle" fill="#F2DEC4" font-family="Inter, sans-serif" font-size="9.8" font-weight="700">ChromaDB Tri-Store + Fuzzy File Filter</text>
+                        <text x="482" y="233" text-anchor="middle" fill="#C9BDAE" font-family="Inter, sans-serif" font-size="8.6">knowledgeDB (QA) &bull; templateDB (RA-ICL) &bull; latexDB</text>
+
+                        <!-- Box 3: Local Engine & Continuous Transformation -->
+                        <rect x="681" y="64" width="239" height="54" rx="5" fill="#2D221D" stroke="#E06D44"/>
+                        <text x="800" y="83" text-anchor="middle" fill="#F6D5C4" font-family="Inter, sans-serif" font-size="11" font-weight="700">ModelManager (llama.cpp CPU)</text>
+                        <text x="800" y="98" text-anchor="middle" fill="#D5B2A2" font-family="Inter, sans-serif" font-size="9.2">Default: Gemma 4 E4B (16K n_ctx)</text>
+                        <text x="800" y="111" text-anchor="middle" fill="#B89B8D" font-family="Inter, sans-serif" font-size="8.6">+ BGE-M3 Embedder (Independent Swap)</text>
+
+                        <rect x="681" y="128" width="239" height="56" rx="5" fill="#232220" stroke="#9C9286"/>
+                        <text x="800" y="147" text-anchor="middle" fill="#EAE5DC" font-family="Inter, sans-serif" font-size="10.2" font-weight="700">Native-Token Transform Engine</text>
+                        <text x="800" y="162" text-anchor="middle" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="8.8">25% Input &bull; 50% Out &bull; 10% Sliding Tail</text>
+                        <text x="800" y="175" text-anchor="middle" fill="#89B4C4" font-family="Inter, sans-serif" font-size="8.5">100-token safety clamp &bull; CJK/ASCII safe</text>
+
+                        <rect x="681" y="194" width="239" height="46" rx="5" fill="#182B26" stroke="#68B09A"/>
+                        <text x="800" y="213" text-anchor="middle" fill="#DCEFE8" font-family="Inter, sans-serif" font-size="10.2" font-weight="700">Stateless Task Return Contract</text>
+                        <text x="800" y="228" text-anchor="middle" fill="#95C7B6" font-family="Inter, sans-serif" font-size="9">{ "reply_text", "attachments" } &bull; 100% Local</text>
+
+                        <!-- Connecting Arrows Between Top Boxes -->
+                        <line x1="299" y1="138" x2="322" y2="138" stroke="#EAE5DC" stroke-width="1.6" stroke-opacity="0.65"/>
+                        <polygon points="317,133 324,138 317,143" fill="#EAE5DC" opacity="0.65"/>
+                        <line x1="642" y1="138" x2="665" y2="138" stroke="#EAE5DC" stroke-width="1.6" stroke-opacity="0.65"/>
+                        <polygon points="660,133 667,138 660,143" fill="#EAE5DC" opacity="0.65"/>
+
+                        <!-- Bottom Pluggable Layers Strip -->
+                        <rect x="40" y="314" width="208" height="56" rx="5" fill="#2A2622" stroke="#D4AF6A"/>
+                        <text x="144" y="335" text-anchor="middle" fill="#F2DEC4" font-family="Inter, sans-serif" font-size="10.5" font-weight="700">Tool Plugin Contract</text>
+                        <text x="144" y="350" text-anchor="middle" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="8.8">tools/tool_&lt;name&gt;.py +</text>
+                        <text x="144" y="362" text-anchor="middle" fill="#B5ADA0" font-family="Inter, sans-serif" font-size="8.8">tools/registry.json</text>
+
+                        <rect x="264" y="314" width="208" height="56" rx="5" fill="#232B33" stroke="#6DA4B8"/>
+                        <text x="368" y="335" text-anchor="middle" fill="#D4E6EE" font-family="Inter, sans-serif" font-size="10.5" font-weight="700">Interface &amp; Transport</text>
+                        <text x="368" y="350" text-anchor="middle" fill="#9FB8C4" font-family="Inter, sans-serif" font-size="8.8">Offline Desktop / CLI / Web</text>
+                        <text x="368" y="362" text-anchor="middle" fill="#9FB8C4" font-family="Inter, sans-serif" font-size="8.8">or Remote Email Listener</text>
+
+                        <rect x="488" y="314" width="208" height="56" rx="5" fill="#1C2C27" stroke="#72B8A3"/>
+                        <text x="592" y="335" text-anchor="middle" fill="#DCEFE8" font-family="Inter, sans-serif" font-size="10.5" font-weight="700">Standalone Apps (apps/)</text>
+                        <text x="592" y="350" text-anchor="middle" fill="#9BC4B7" font-family="Inter, sans-serif" font-size="8.8">Keyword-routed deterministic</text>
+                        <text x="592" y="362" text-anchor="middle" fill="#9BC4B7" font-family="Inter, sans-serif" font-size="8.8">workflows beyond tool chains</text>
+
+                        <rect x="712" y="314" width="208" height="56" rx="5" fill="#2E221D" stroke="#E06D44"/>
+                        <text x="816" y="335" text-anchor="middle" fill="#F4C7B6" font-family="Inter, sans-serif" font-size="10.5" font-weight="700">A/B Arena Benchmarking</text>
+                        <text x="816" y="350" text-anchor="middle" fill="#C9A89C" font-family="Inter, sans-serif" font-size="8.8">Hot-swap competing GGUFs</text>
+                        <text x="816" y="362" text-anchor="middle" fill="#C9A89C" font-family="Inter, sans-serif" font-size="8.8">for empirical task-fit stats</text>
+                    </svg>
+                </div>
+            </div>
+            <figcaption class="mt-3 text-center font-sans text-xs sm:text-[13px] tracking-wide leading-relaxed max-w-2xl mx-auto" style="color: var(--text-muted);">
+                <span class="font-semibold uppercase tracking-wider text-ember">Plate I &mdash;</span>
+                Core stateless blueprint of D.O.G.S.: compact task envelope, dual-path routing (Direct Model Inquiry vs. verified modular tool chains), shared context bus over five essential built-in tools, exact native-token chunking, and pluggable transport and extension layers.
+            </figcaption>
+        </figure>
+
+        <!-- Main System Design Prose -->
+        <article id="dogs-essay-body" class="max-w-[68ch] mx-auto font-serif prose-essay space-y-7">
+
+            <p class="drop-cap">
+                <strong>D.O.G.S.</strong> (<em>Deterministic Operational &amp; Generative System</em>) is the headless, task-oriented execution engine inside <strong>Project Prometheus Framework</strong>. Where <strong>C.A.T.S.</strong> optimizes for live, multi-turn human dialogue, D.O.G.S. solves the complementary class of everyday AI work: self-contained natural-language requests, multi-page document processing, style-guided drafting, and file generation executed asynchronously on consumer CPUs with zero external APIs.
+            </p>
+
+            <!-- Section I -->
+            <section class="pt-4">
+                <div class="flex items-center gap-4 mb-5">
+                    <div class="h-px flex-1 hairline border-t"></div>
+                    <span class="text-ember text-xs font-sans tracking-[0.2em] uppercase">Section I</span>
+                    <div class="h-px flex-1 hairline border-t"></div>
+                </div>
+                <h2 class="font-display font-semibold text-2xl sm:text-3xl leading-snug mb-5">
+                    I. Basic Technical Background: Why &ldquo;Stateless Asynchronous&rdquo; Unlocks Document Scale on CPUs
+                </h2>
+                <p>
+                    On unaccelerated consumer hardware, every interactive chat turn is constrained by human patience—waiting more than a few seconds for the first token breaks conversational flow. That physical bottleneck forces synchronous tutors like C.A.T.S. to hold tight context ceilings (<code class="code-inline">4,096</code> tokens) and carefully manage prefix KV caches. <span class="cite-mention" data-comp="dogs-matrix"><strong>D.O.G.S. occupies the opposite quadrant of the 2&times;2 execution matrix: Stateless and Asynchronous</strong></span>.
+                </p>
+
+                <!-- 2x2 Matrix Box (Interactive sibling link to C.A.T.S.) -->
+                <div class="my-6 grid grid-cols-1 sm:grid-cols-2 gap-3 font-sans text-xs sm:text-[13px]">
+                    <button type="button" onclick="switchSystem('cats')" class="text-left p-4 rounded-lg border hairline surface-box hover-border-ember transition-colors cursor-pointer group">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.16em] mb-1 group-hover:underline" style="color: var(--text-muted);">&larr; C.A.T.S. &bull; Switch to Specification</p>
+                        <p class="font-display font-bold text-xl mb-1">Stateful &amp; Synchronous</p>
+                        <p style="color: var(--text-secondary);">Preserves live conversational KV state inside tight 3K&rarr;1.5K token bounds so a waiting learner receives immediate streamed responses.</p>
+                    </button>
+                    <div class="p-4 rounded-lg border-2 border-ember elevated-card">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-ember mb-1">D.O.G.S. &bull; Document &amp; Task Scale</p>
+                        <p class="font-display font-bold text-xl mb-1">Stateless &amp; Asynchronous</p>
+                        <p style="color: var(--text-secondary);">Processes each task in complete isolation without accumulating chat history—allowing larger context windows (<code class="code-inline">16,384</code> default), multi-pass chunking, OCR, and background queues without stalling a live UI.</p>
+                    </div>
+                </div>
+
+                <p>
+                    Because each job starts with a clean context and runs asynchronously behind an inbox/outbox queue, the engine is free to dedicate its entire <span class="cite-mention" data-comp="dogs-runtime"><strong><code class="code-inline">16,384</code>-token default context window</strong></span> and multi-pass compute budget strictly to the task at hand. Like C.A.T.S., D.O.G.S. runs quantized open-weight <code class="code-inline">.gguf</code> models strictly locally via <code class="code-inline">llama.cpp</code>—defaulting to <strong>Gemma 4 E4B</strong> alongside a local <strong>BGE-M3</strong> embedding model while remaining completely model-agnostic.
+                </p>
+            </section>
+
+            <!-- Section II -->
+            <section class="pt-4">
+                <div class="flex items-center gap-4 mb-5">
+                    <div class="h-px flex-1 hairline border-t"></div>
+                    <span class="text-ember text-xs font-sans tracking-[0.2em] uppercase">Section II</span>
+                    <div class="h-px flex-1 hairline border-t"></div>
+                </div>
+                <h2 class="font-display font-semibold text-2xl sm:text-3xl leading-snug mb-5">
+                    II. Core Runtime: Direct Model Inquiry &amp; Verified Tool-Chain Execution
+                </h2>
+                <p>
+                    The core engine is intentionally minimal and self-contained across four operational directories (<code class="code-inline">config/</code>, <code class="code-inline">core/</code>, <code class="code-inline">tools/</code>, and local data folders for <code class="code-inline">models/</code>, <code class="code-inline">chroma_data/</code>, and <code class="code-inline">tasks/</code>). Four mechanisms govern every task from intake to output:
+                </p>
+
+                <p>
+                    <strong>1. Dual-Model Lifecycle (<code class="code-inline">ModelManager</code>):</strong> A single <span class="cite-mention" data-comp="dogs-runtime"><code class="code-inline">ModelManager</code> singleton manages both the primary GGUF LLM and the local BGE embedding model</span> in RAM with explicit CPU thread counts and GPU-layer controls (<code class="code-inline">0</code> for CPU-only). Separating their lifecycles lets the engine unload or hot-swap the main LLM independently while keeping the embedding model warm in memory.
+                </p>
+
+                <p>
+                    <strong>2. Compact Envelope &amp; Plan&rarr;Verify Router:</strong> Rather than feeding megabytes of attachments into a routing call, <span class="cite-mention" data-comp="dogs-router">D.O.G.S. distills every incoming request into a lightweight three-field <strong>Envelope</strong> (<code class="code-inline">SUBJECT</code>, <code class="code-inline">ATTACHMENTS</code> filenames, and <code class="code-inline">FIRST PARAGRAPH</code>)</span>. A low-temperature (<code class="code-inline">0.1</code>, 50-token) <strong>Planner</strong> maps the envelope (or an explicit user-supplied <code class="code-inline">PLAN:</code>) to official tool names loaded dynamically from <code class="code-inline">tools/registry.json</code>, followed by a <strong>Verifier</strong> that catches hallucinated tool names across up to two self-correction retries before enforcing a hard whitelist and deduplication pass. Callers that already know their workflow can supply an <code class="code-inline">override_chain</code> to bypass planning entirely.
+                </p>
+
+                <p>
+                    <strong>3. Direct Model Inquiry (Zero-Tool Path) &amp; Native-Token Continuous Transformation:</strong> D.O.G.S. is not restricted to its registered tools. Whenever a user submits an open-ended natural-language prompt—such as drafting a letter, answering a general question, rewriting notes, or translating text without reading or creating files—the router returns an empty chain (<code class="code-inline">none</code> / <code class="code-inline">[]</code>) and <span class="cite-mention" data-comp="dogs-inquiry">executes a <strong>Direct Model Inquiry</strong> straight through the generation engine</span>. This same engine also handles any tool chain that extracts text without writing a final answer (for instance, <code class="code-inline">read_attachment</code> followed by free-form translation or analysis). To guarantee zero context-window crashes on long inputs, the transformation loop uses <code class="code-inline">llama.cpp</code>&rsquo;s <strong>native tokenizer</strong>—splitting on multilingual sentence boundaries (ASCII + CJK <code class="code-inline">。！？</code> + newlines) with strict proportional budgets: <strong>25%</strong> of <code class="code-inline">n_ctx</code> per input chunk, <strong>50%</strong> maximum response allocation, a <strong>10%</strong> sliding tail of previously generated tokens carried across passes for continuity, and a hard <strong>100-token safety buffer</strong>.
+                </p>
+
+                <p>
+                    <strong>4. Shared Context Bus &amp; Reactive Attachment Deferral:</strong> When tools are scheduled, <span class="cite-mention" data-comp="dogs-context">a single mutable <code class="code-inline">context</code> dictionary flows sequentially through every tool in the chain</span> (<code class="code-inline">envelope</code>, <code class="code-inline">working_text</code>, <code class="code-inline">incoming_attachments</code>, <code class="code-inline">extracted_docs</code>, <code class="code-inline">outgoing_attachments</code>, <code class="code-inline">final_reply_text</code>, and <code class="code-inline">pending_attachment</code>). If a user or planner places <code class="code-inline">create_attachment</code> before any text has been produced, the tool sets <code class="code-inline">pending_attachment = True</code> and yields; the engine automatically flushes it either mid-chain as soon as a downstream tool populates <code class="code-inline">final_reply_text</code>, or immediately after final direct generation completes.
+                </p>
+            </section>
+
+            <!-- Section III -->
+            <section class="pt-4">
+                <div class="flex items-center gap-4 mb-5">
+                    <div class="h-px flex-1 hairline border-t"></div>
+                    <span class="text-ember text-xs font-sans tracking-[0.2em] uppercase">Section III</span>
+                    <div class="h-px flex-1 hairline border-t"></div>
+                </div>
+                <h2 class="font-display font-semibold text-2xl sm:text-3xl leading-snug mb-5">
+                    III. Built-In Essential Tools &amp; The Tool-Building Extension Contract
+                </h2>
+                <p>
+                    Out of the box, D.O.G.S. ships with <strong>five essential tools</strong> registered in <code class="code-inline">tools/registry.json</code>—two foundational I/O utilities and three domain-engineered cognitive tools designed specifically for long-document and knowledge tasks:
+                </p>
+
+                <!-- Concise 1-Sentence Overview of All 5 Built-In Tools -->
+                <div class="my-6 space-y-2.5 font-sans text-xs sm:text-[13px]">
+                    <div class="p-3.5 rounded-lg border hairline elevated-card">
+                        <strong class="text-ember"><code class="code-inline">read_attachment</code></strong> <span class="text-[10px] uppercase tracking-wider ml-1" style="color: var(--text-muted);">&bull; I/O Utility</span>
+                        <p class="mt-1 font-serif text-sm" style="color: var(--text-secondary);"><span class="cite-mention" data-comp="dogs-io">Extracts text digitally from attached documents (<code class="code-inline">.txt</code>, <code class="code-inline">.pdf</code>, <code class="code-inline">.docx</code>) and automatically falls back to offline <code class="code-inline">RapidOCR</code> for standalone images, scanned PDFs, or embedded document images.</span></p>
+                    </div>
+                    <div class="p-3.5 rounded-lg border hairline elevated-card">
+                        <strong class="text-ember"><code class="code-inline">create_attachment</code></strong> <span class="text-[10px] uppercase tracking-wider ml-1" style="color: var(--text-muted);">&bull; I/O Utility</span>
+                        <p class="mt-1 font-serif text-sm" style="color: var(--text-secondary);"><span class="cite-mention" data-comp="dogs-io">Exports generated output into the user-requested file format (<code class="code-inline">.pdf</code>, <code class="code-inline">.docx</code>, <code class="code-inline">.txt</code>, or <code class="code-inline">.md</code>) while deferring execution cleanly until final text is ready.</span></p>
+                    </div>
+                    <div class="p-3.5 rounded-lg border hairline elevated-card">
+                        <strong class="text-ember"><code class="code-inline">summarize</code></strong> <span class="text-[10px] uppercase tracking-wider ml-1" style="color: var(--text-muted);">&bull; Context-Safe Map-Reduce</span>
+                        <p class="mt-1 font-serif text-sm" style="color: var(--text-secondary);"><span class="cite-mention" data-comp="dogs-summarize">Summarizes arbitrarily long documents exceeding the context window via iterative native-token map-reduce while carrying user prompt directives (such as translating while summarizing) across every pass.</span></p>
+                    </div>
+                    <div class="p-3.5 rounded-lg border hairline elevated-card">
+                        <strong class="text-ember"><code class="code-inline">register_db</code></strong> <span class="text-[10px] uppercase tracking-wider ml-1" style="color: var(--text-muted);">&bull; Tri-Collection Ingestion</span>
+                        <p class="mt-1 font-serif text-sm" style="color: var(--text-secondary);"><span class="cite-mention" data-comp="dogs-rag">Routes and indexes incoming files into isolated ChromaDB stores for factual RAG (<code class="code-inline">knowledgeDB</code>), whole-document RA-ICL style guides (<code class="code-inline">templateDB</code>), or strict LaTeX structures (<code class="code-inline">latexDB</code>).</span></p>
+                    </div>
+                    <div class="p-3.5 rounded-lg border hairline elevated-card">
+                        <strong class="text-ember"><code class="code-inline">retrieve_db</code></strong> <span class="text-[10px] uppercase tracking-wider ml-1" style="color: var(--text-muted);">&bull; Routed RAG &amp; RA-ICL</span>
+                        <p class="mt-1 font-serif text-sm" style="color: var(--text-secondary);"><span class="cite-mention" data-comp="dogs-rag">Detects retrieval intent and optional document names to perform either dynamic-<em>k</em> factual QA, whole-template Retrieval-Augmented In-Context Learning (RA-ICL) rewriting, or sanitized LaTeX generation.</span></p>
+                    </div>
+                </div>
+
+                <!-- Deeper Design Callouts for the 3 Special Tools -->
+                <h3 class="font-display font-bold text-xl mt-7 mb-3">Why <code class="code-inline">summarize</code>, <code class="code-inline">register_db</code>, and <code class="code-inline">retrieve_db</code> Have Dedicated Architecture</h3>
+
+                <div class="space-y-4 font-sans my-4">
+                    <div class="p-5 rounded-xl border hairline surface-box">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <h4 class="font-display font-bold text-xl">Standalone Context-Safe Summarization (<code class="code-inline">summarize</code>)</h4>
+                            <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded bg-ember-soft text-ember">Beyond Context Window</span>
+                        </div>
+                        <p class="font-serif text-sm sm:text-base mb-1" style="color: var(--text-secondary);">
+                            Standard single-pass prompting fails or truncates silently when a document exceeds local RAM or <code class="code-inline">n_ctx</code>. D.O.G.S. isolates summarization as its own iterative <strong>Map-Reduce</strong> engine: any text above <strong>45%</strong> of the configured context ceiling (<code class="code-inline">LLM_CONTEXT_WINDOW</code> / <code class="code-inline">n_ctx</code>) is split using native tokens into <strong>25%</strong> chunks with a <strong>150-token sliding overlap</strong> and reduced iteratively until it fits a final synthesis pass. Each document in a batch is summarized individually (or falls back to the prompt body), and the user&rsquo;s envelope instructions remain active at every map and reduce stage—allowing compound tasks like <em>&ldquo;summarize this 60-page report into German bullet points&rdquo;</em> in one local run.
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-xl border hairline surface-box">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <h4 class="font-display font-bold text-xl">Document-Level RAG &amp; RA-ICL (<code class="code-inline">register_db</code> + <code class="code-inline">retrieve_db</code>)</h4>
+                            <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded bg-ember-soft text-ember">3 Isolated Collections</span>
+                        </div>
+                        <p class="font-serif text-sm sm:text-base mb-3" style="color: var(--text-secondary);">
+                            Rather than collapsing every saved file into one flat chunk store, D.O.G.S. separates <strong>factual lookup</strong> from <strong>document-level Retrieval-Augmented In-Context Learning (RA-ICL)</strong> across three ChromaDB collections—backed by LLM-driven routing, deterministic <code class="code-inline">\documentclass</code>/<code class="code-inline">.tex</code> auto-detection, and fuzzy filename metadata filtering (<code class="code-inline">difflib</code>) when a user references a specific document:
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                            <div class="p-3 rounded border hairline elevated-card">
+                                <strong class="block mb-1 text-ember"><code class="code-inline">knowledgeDB</code> (RAG QA)</strong>
+                                <span style="color: var(--text-secondary);">Overlapping chunks (400 words / 50 overlap) queried with dynamic <em>k</em> sizing (<code class="code-inline">k = 2, 3, or 4</code> by query length) for grounded fact retrieval.</span>
+                            </div>
+                            <div class="p-3 rounded border hairline elevated-card">
+                                <strong class="block mb-1 text-ember"><code class="code-inline">templateDB</code> (RA-ICL)</strong>
+                                <span style="color: var(--text-secondary);">Stores intact whole documents (up to 8K chars) as one-shot structural &amp; tonal exemplars so the LLM rewrites new inputs in an exact institutional style.</span>
+                            </div>
+                            <div class="p-3 rounded border hairline elevated-card">
+                                <strong class="block mb-1 text-ember"><code class="code-inline">latexDB</code> (Strict Code)</strong>
+                                <span style="color: var(--text-secondary);">Preserves compilable LaTeX/Beamer preambles verbatim, pairs low-temperature (<code class="code-inline">0.1</code>) generation with a deterministic fence/wrapper sanitizer, and falls back to <code class="code-inline">templateDB</code> if needed.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool-Building Contract -->
+                <h3 class="font-display font-bold text-xl mt-7 mb-2">Extending the System: The Two-Step Tool Plugin Contract</h3>
+                <p>
+                    Adding a new capability to the tool chain requires zero changes to the core orchestrator. A developer simply implements <code class="code-inline">tools/tool_&lt;name&gt;.py</code> exposing a single function <code class="code-inline">tool_&lt;name&gt;(context, model_manager) &rarr; context</code> and appends a <code class="code-inline">{"name", "description"}</code> entry to <code class="code-inline">tools/registry.json</code>. At startup, the dynamic loader imports the module, exposes it to the Planner prompt, and enforces it inside the Verifier whitelist automatically.
+                </p>
+            </section>
+
+            <!-- Section IV -->
+            <section class="pt-4">
+                <div class="flex items-center gap-4 mb-5">
+                    <div class="h-px flex-1 hairline border-t"></div>
+                    <span class="text-ember text-xs font-sans tracking-[0.2em] uppercase">Section IV</span>
+                    <div class="h-px flex-1 hairline border-t"></div>
+                </div>
+                <h2 class="font-display font-semibold text-2xl sm:text-3xl leading-snug mb-5">
+                    IV. Packaging &amp; Extension Layers Built Upon the Core
+                </h2>
+                <p>
+                    Because the core engine is strictly headless—accepting a normalized task payload (<code class="code-inline">subject</code>, <code class="code-inline">body</code>, <code class="code-inline">attachments</code>, and optional <code class="code-inline">override_chain</code>) and returning <code class="code-inline">{"reply_text", "attachments"}</code>—<span class="cite-mention" data-comp="dogs-layers">two outer architectural layers can be built on top of D.O.G.S. without coupling themselves to its internals</span>:
+                </p>
+
+                <div class="my-6 space-y-3 font-sans text-xs sm:text-[13px]">
+                    <div class="p-4 rounded-lg border hairline border-l-4 border-l-ember elevated-card">
+                        <div class="flex flex-wrap justify-between gap-2 mb-1">
+                            <strong>Layer 3 &mdash; Interface &amp; Transport Adapters (Local Offline vs. Remote Anywhere)</strong>
+                            <span class="text-[10px] uppercase tracking-wider text-ember font-semibold">Swappable Frontends</span>
+                        </div>
+                        <p class="font-serif text-sm" style="color: var(--text-secondary);">Wrap the core in a desktop GUI, web interface, or CLI to ship a <strong>100% air-gapped offline desktop workstation</strong>—or attach an <strong>email-listening connector</strong> so users can dispatch documents and receive processed replies remotely from any device, using standard email as an asynchronous inbox/outbox.</p>
+                    </div>
+
+                    <div class="p-4 rounded-lg border hairline border-l-4 border-l-[#6DA4B8] surface-box">
+                        <div class="flex flex-wrap justify-between gap-2 mb-1">
+                            <strong>Layer 4a &mdash; Standalone Apps (<code class="code-inline">apps/registry.json</code>)</strong>
+                            <span class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--text-muted);">Beyond the Tool Chain</span>
+                        </div>
+                        <p class="font-serif text-sm" style="color: var(--text-secondary);">For specialized single-purpose workflows that exceed general tool chaining, keyword-triggered standalone plugins (<code class="code-inline">run_app(task_data, app_dir)</code>) bypass the planner completely—using the shared local LLM strictly for lightweight parameter extraction while running domain logic in deterministic Python.</p>
+                    </div>
+
+                    <div class="p-4 rounded-lg border hairline border-l-4 border-l-[#6DA4B8] surface-box">
+                        <div class="flex flex-wrap justify-between gap-2 mb-1">
+                            <strong>Layer 4b &mdash; A/B Arena Benchmarking (<code class="code-inline">arena_history.jsonl</code>)</strong>
+                            <span class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--text-muted);">Empirical Model-Fit Stats</span>
+                        </div>
+                        <p class="font-serif text-sm" style="color: var(--text-secondary);">Leverages <code class="code-inline">ModelManager</code>&rsquo;s independent LLM hot-swap to run a Champion and Challenger <code class="code-inline">.gguf</code> across the exact same verified tool chain (keeping the embedder resident), logging execution times and human preference votes to measure which compact local model performs best on each task type.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section V -->
+            <section class="pt-4">
+                <div class="flex items-center gap-4 mb-5">
+                    <div class="h-px flex-1 hairline border-t"></div>
+                    <span class="text-ember text-xs font-sans tracking-[0.2em] uppercase">Section V</span>
+                    <div class="h-px flex-1 hairline border-t"></div>
+                </div>
+                <h2 class="font-display font-semibold text-2xl sm:text-3xl leading-snug mb-5">
+                    V. Three Resulting Outcomes
+                </h2>
+
+                <div class="my-6 space-y-4 font-sans">
+                    <div class="p-5 rounded-xl border hairline elevated-card">
+                        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-ember mb-1">Outcome 01 &bull; Open-Ended &amp; Deterministic</p>
+                        <h3 class="font-display font-bold text-2xl mb-1.5">Natural-Language Freedom Without Fragile Loops</h3>
+                        <p class="font-serif text-sm sm:text-base" style="color: var(--text-secondary);">Users can run open-ended prompt tasks with zero tools or execute multi-step file workflows through a bounded Plan&rarr;Verify chain—eliminating runaway agent loops while preserving full natural-language flexibility.</p>
+                    </div>
+
+                    <div class="p-5 rounded-xl border hairline elevated-card">
+                        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-ember mb-1">Outcome 02 &bull; Document-Scale Intelligence</p>
+                        <h3 class="font-display font-bold text-2xl mb-1.5">Beyond Context Windows &amp; Simple Lookups</h3>
+                        <p class="font-serif text-sm sm:text-base" style="color: var(--text-secondary);">Native-token chunking and iterative map-reduce let modest CPU models summarize and transform documents far larger than <code class="code-inline">n_ctx</code>, while tri-collection storage delivers both factual RAG and document-level RA-ICL style replication.</p>
+                    </div>
+
+                    <div class="p-5 rounded-xl border hairline elevated-card">
+                        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-ember mb-1">Outcome 03 &bull; Headless Sovereignty</p>
+                        <h3 class="font-display font-bold text-2xl mb-1.5">One Local Core, Community-Built Interfaces</h3>
+                        <p class="font-serif text-sm sm:text-base" style="color: var(--text-secondary);">By decoupling inference, tools, and storage from any single OS GUI or transport protocol, D.O.G.S. invites developers to build cross-platform desktop apps, web dashboards, CLI runners, or private email agents on top of one inspectable offline engine.</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Bridge: Stacked Top Text + Centered Button Row (Organization Pages Only) -->
+                <div class="my-8 p-6 rounded-xl border hairline surface-box font-sans flex flex-col items-center text-center gap-4">
+                    <div>
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-ember">Explore Project Prometheus Framework</p>
+                        <p class="font-serif text-sm sm:text-base mt-1 max-w-xl mx-auto" style="color: var(--text-secondary);">Browse the codebases on GitHub or community assets and curated model links on Hugging Face.</p>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-2.5 text-xs font-medium">
+                        <a href="philosophy-driven-mission.html" class="px-4 py-2 rounded-lg border hairline elevated-card hover-border-ember transition-colors">Philosophy &rarr;</a>
+                        <a href="data-driven-mission.html" class="px-4 py-2 rounded-lg border hairline elevated-card hover-border-ember transition-colors">Data Evidence &rarr;</a>
+                        <a href="https://github.com/Project-Prometheus-Framework" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-ember text-white hover:opacity-90 transition-opacity">GitHub Org &nearr;</a>
+                        <a href="https://huggingface.co/Project-Prometheus-Framework" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg border hairline elevated-card hover-border-ember transition-colors">Hugging Face &nearr;</a>
+                    </div>
+                </div>
+            </section>
+
+            <div class="pt-4 pb-2 flex items-center justify-center gap-3 text-ember" aria-hidden="true">
+                <span class="w-8 h-px bg-current opacity-40"></span>
+                <span class="font-display text-lg">&#10070;</span>
+                <span class="w-8 h-px bg-current opacity-40"></span>
+            </div>
+        </article>
+
+        <!-- Interactive Companion Dossier: D.O.G.S. -->
+        <aside class="mt-14 pt-12 border-t hairline space-y-16">
+
+            <!-- Part I: Architectural Tradeoffs Matrix -->
+            <section aria-labelledby="dogs-tradeoffs-heading">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                    <div>
+                        <p class="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-ember mb-1.5">Companion Dossier &bull; Part I</p>
+                        <h3 id="dogs-tradeoffs-heading" class="font-display text-3xl sm:text-4xl font-semibold">Key Engineering Tradeoffs</h3>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 font-sans text-xs">
+                        <button type="button" onclick="filterDogsTradeoffs('all')" class="dogs-tr-filter px-3 py-1.5 rounded-full border hairline font-medium cursor-pointer transition-all" data-filter="all">All Tradeoffs</button>
+                        <button type="button" onclick="filterDogsTradeoffs('routing')" class="dogs-tr-filter px-3 py-1.5 rounded-full border hairline font-medium cursor-pointer transition-all" data-filter="routing">Routing &amp; Core</button>
+                        <button type="button" onclick="filterDogsTradeoffs('context')" class="dogs-tr-filter px-3 py-1.5 rounded-full border hairline font-medium cursor-pointer transition-all" data-filter="context">Context &amp; Tokens</button>
+                        <button type="button" onclick="filterDogsTradeoffs('rag')" class="dogs-tr-filter px-3 py-1.5 rounded-full border hairline font-medium cursor-pointer transition-all" data-filter="rag">RAG &amp; RA-ICL</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                    <div class="dogs-tr-card p-5 sm:p-6 rounded-xl border hairline surface-box" data-category="routing">
+                        <span class="inline-block font-sans text-[11px] font-semibold uppercase tracking-widest text-ember mb-3">01 &bull; Execution Control</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:border-r hairline sm:pr-4">
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">Rejected Alternative</p>
+                                <p class="font-serif text-sm leading-relaxed">Unbounded ReAct agent loops (slow, unpredictable, prone to hallucinated tool calls on small CPUs).</p>
+                            </div>
+                            <div>
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">D.O.G.S. Choice</p>
+                                <p class="font-serif text-sm leading-relaxed">Compact Envelope + Plan&rarr;Verify whitelist (with direct zero-tool inquiry and <code class="code-inline">override_chain</code> bypass).</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dogs-tr-card p-5 sm:p-6 rounded-xl border hairline surface-box" data-category="context">
+                        <span class="inline-block font-sans text-[11px] font-semibold uppercase tracking-widest text-ember mb-3">02 &bull; Long-Document Sizing</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:border-r hairline sm:pr-4">
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">Rejected Alternative</p>
+                                <p class="font-serif text-sm leading-relaxed">Character-count estimates (break on CJK/code) or truncating documents that exceed <code class="code-inline">n_ctx</code>.</p>
+                            </div>
+                            <div>
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">D.O.G.S. Choice</p>
+                                <p class="font-serif text-sm leading-relaxed">Exact native <code class="code-inline">llama.cpp</code> tokenization driving 25%/50%/10% continuous transformation and iterative map-reduce summarization.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dogs-tr-card p-5 sm:p-6 rounded-xl border hairline surface-box" data-category="rag">
+                        <span class="inline-block font-sans text-[11px] font-semibold uppercase tracking-widest text-ember mb-3">03 &bull; Retrieval Architecture</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:border-r hairline sm:pr-4">
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">Rejected Alternative</p>
+                                <p class="font-serif text-sm leading-relaxed">One undifferentiated chunk store (shatters whole document templates and corrupts LaTeX preambles).</p>
+                            </div>
+                            <div>
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">D.O.G.S. Choice</p>
+                                <p class="font-serif text-sm leading-relaxed">Three isolated ChromaDB collections (<code class="code-inline">knowledgeDB</code>, <code class="code-inline">templateDB</code> for RA-ICL, <code class="code-inline">latexDB</code>) plus fuzzy file filtering.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dogs-tr-card p-5 sm:p-6 rounded-xl border hairline surface-box" data-category="routing">
+                        <span class="inline-block font-sans text-[11px] font-semibold uppercase tracking-widest text-ember mb-3">04 &bull; Interface Decoupling</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:border-r hairline sm:pr-4">
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">Rejected Alternative</p>
+                                <p class="font-serif text-sm leading-relaxed">Locking pipeline logic inside an OS-specific desktop library or a single cloud email provider.</p>
+                            </div>
+                            <div>
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">D.O.G.S. Choice</p>
+                                <p class="font-serif text-sm leading-relaxed">Headless engine exposing a clean task contract so offline desktop GUIs, CLIs, email listeners, Apps, and Arena plug in cleanly.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Part II: Interactive Component Index (3x3 Grid) -->
+            <section aria-labelledby="dogs-comp-heading">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+                    <div>
+                        <p class="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-ember mb-1.5">Companion Dossier &bull; Part II</p>
+                        <h3 id="dogs-comp-heading" class="font-display text-3xl sm:text-4xl font-semibold">Interactive Component Index</h3>
+                        <p class="font-serif text-sm sm:text-base mt-1" style="color: var(--text-secondary);">Select any component to highlight its design specification inside the article above.</p>
+                    </div>
+                    <button type="button" id="dogs-clear-highlight-btn" onclick="clearDogsHighlight()" class="hidden self-start sm:self-auto px-3 py-1.5 rounded-lg border hairline text-xs font-sans uppercase tracking-wider hover-border-ember transition-colors cursor-pointer">
+                        Clear Highlight
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    <button type="button" onclick="highlightDogsComp('dogs-matrix', this)" class="dogs-comp-card text-left p-4 rounded-xl border hairline elevated-card hover-border-ember cursor-pointer">
+                        <div class="font-display font-bold text-lg mb-1">Stateless Async Quadrant</div>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Zero dialogue bloat unlocks 16K context windows and background processing on CPUs.</p>
+                    </button>
+                    <button type="button" onclick="highlightDogsComp('dogs-runtime', this)" class="dogs-comp-card text-left p-4 rounded-xl border hairline elevated-card hover-border-ember cursor-pointer">
+                        <div class="font-display font-bold text-lg mb-1">ModelManager (Dual GGUF)</div>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Manages Gemma 4 E4B + BGE-M3 with independent LLM unload and hot-reload.</p>
+                    </button>
+                    <button type="button" onclick="highlightDogsComp('dogs-router', this)" class="dogs-comp-card text-left p-4 rounded-xl border hairline elevated-card hover-border-ember cursor-pointer">
+                        <div class="font-display font-bold text-lg mb-1">Envelope &amp; Plan&rarr;Verify</div>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Low-cost envelope routing, 2&times; verification retries, whitelist, and direct override.</p>
+                    </button>
+                    <button type="button" onclick="highlightDogsComp('dogs-inquiry', this)" class="dogs-comp-card text-left p-4 rounded-xl border hairline elevated-card hover-border-ember cursor-pointer">
+                        <div class="font-display font-bold text-lg mb-1">Direct Inquiry &amp; Native Chunker</div>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Zero-tool prompt execution with exact 25%/50%/10% multilingual token budgets.</p>
+                    </button>
+                    <button type="button" onclick="highlightDogsComp('dogs-context', this)" class="dogs-comp-card text-left p-4 rounded-xl border hairline elevated-card hover-border-ember cursor-pointer">
+                        <div class="font-display font-bold text-lg mb-1">Shared Context &amp; Deferral</div>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Sequential context bus with reactive mid-chain and post-generation attachment flushing.</p>
+                    </button>
+                    <button type="button" onclick="highlightDogsComp('dogs-io', this)" class="dogs-comp-card text-left p-4 rounded-xl border hairline elevated-card hover-border-ember cursor-pointer">
+                        <div class="font-display font-bold text-lg mb-1">I/O Utilities &amp; RapidOCR</div>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Digital-first document reader with offline OCR fallback and multi-format exporter.</p>
+                    </button>
+                    <button type="button" onclick="highlightDogsComp('dogs-summarize', this)" class="dogs-comp-card text-left p-4 rounded-xl border hairline elevated-card hover-border-ember cursor-pointer">
+                        <div class="font-display font-bold text-lg mb-1">Map-Reduce Summarizer</div>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Iteratively summarizes oversized texts (45% trigger, 150-token overlap) with user prompts.</p>
+                    </button>
+                    <button type="button" onclick="highlightDogsComp('dogs-rag', this)" class="dogs-comp-card text-left p-4 rounded-xl border hairline elevated-card hover-border-ember cursor-pointer">
+                        <div class="font-display font-bold text-lg mb-1">Tri-Collection RAG &amp; RA-ICL</div>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Isolated knowledgeDB, templateDB (RA-ICL), and latexDB stores with fuzzy file filters.</p>
+                    </button>
+                    <button type="button" onclick="highlightDogsComp('dogs-layers', this)" class="dogs-comp-card text-left p-4 rounded-xl border hairline elevated-card hover-border-ember cursor-pointer">
+                        <div class="font-display font-bold text-lg mb-1">Adapters &amp; Outer Extensions</div>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Desktop/email packaging, keyword Standalone Apps, and A/B Arena benchmarking.</p>
+                    </button>
+                </div>
+            </section>
+        </aside>
+    </main>
+
+    <!-- Editorial Footer (Organization Pages Only, Zero Email Links) -->
+    <footer class="border-t hairline py-10 px-5 text-center surface-box">
+        <p class="font-display font-bold tracking-[0.2em] text-sm uppercase">PROJECT PROMETHEUS FRAMEWORK</p>
+        <p class="font-serif italic text-xs sm:text-sm mt-1.5" style="color: var(--text-muted);">
+            System Design &amp; Technical Architecture &bull; Authored by <strong class="font-semibold text-[var(--text-primary)]">FJ</strong>
+        </p>
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs font-sans" style="color: var(--text-secondary);">
+            <a href="index.html" class="hover-text-ember transition-colors">Organization Index</a>
+            <span aria-hidden="true">&bull;</span>
+            <a href="philosophy-driven-mission.html" class="hover-text-ember transition-colors">Philosophy-Driven Mission</a>
+            <span aria-hidden="true">&bull;</span>
+            <a href="data-driven-mission.html" class="hover-text-ember transition-colors">Data-Driven Mission</a>
+            <span aria-hidden="true">&bull;</span>
+            <a href="https://github.com/Project-Prometheus-Framework" target="_blank" rel="noopener noreferrer" class="hover-text-ember transition-colors">GitHub &nearr;</a>
+            <span aria-hidden="true">&bull;</span>
+            <a href="https://huggingface.co/Project-Prometheus-Framework" target="_blank" rel="noopener noreferrer" class="hover-text-ember transition-colors">Hugging Face &nearr;</a>
+        </div>
+    </footer>
+
+    <script>
+        function switchSystem(sys, options = { scroll: true, updateHash: true }) {
+            const isCats = sys !== 'dogs';
+            const panelCats = document.getElementById('panel-cats');
+            const panelDogs = document.getElementById('panel-dogs');
+            const tabCats = document.getElementById('tab-sys-cats');
+            const tabDogs = document.getElementById('tab-sys-dogs');
+
+            panelCats.classList.toggle('is-active', isCats);
+            panelDogs.classList.toggle('is-active', !isCats);
+
+            tabCats.setAttribute('aria-selected', isCats ? 'true' : 'false');
+            tabDogs.setAttribute('aria-selected', !isCats ? 'true' : 'false');
+
+            tabCats.style.backgroundColor = isCats ? 'var(--accent-ember)' : 'transparent';
+            tabCats.style.color = isCats ? '#FFFFFF' : 'var(--text-secondary)';
+
+            tabDogs.style.backgroundColor = !isCats ? 'var(--accent-ember)' : 'transparent';
+            tabDogs.style.color = !isCats ? '#FFFFFF' : 'var(--text-secondary)';
+
+            if (options.updateHash) {
+                const targetHash = isCats ? '#cats' : '#dogs';
+                if (window.location.hash !== targetHash) {
+                    history.replaceState(null, '', targetHash);
+                }
+            }
+
+            updateReadingProgress();
+            if (options.scroll) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function updateReadingProgress() {
+            const progressBar = document.getElementById('reading-progress');
+            if (!progressBar) return;
+            const isCatsActive = document.getElementById('panel-cats').classList.contains('is-active');
+            const article = document.getElementById(isCatsActive ? 'essay-body' : 'dogs-essay-body');
+            if (!article) {
+                progressBar.style.width = '0%';
+                return;
+            }
+            const rect = article.getBoundingClientRect();
+            const windowHeight = window.innerHeight;
+            const totalScrollable = rect.height - windowHeight * 0.5;
+            const scrolled = -rect.top + windowHeight * 0.25;
+            let pct = (scrolled / Math.max(totalScrollable, 1)) * 100;
+            pct = Math.max(0, Math.min(100, pct));
+            progressBar.style.width = pct.toFixed(1) + '%';
+        }
+        window.addEventListener('scroll', updateReadingProgress, { passive: true });
+        window.addEventListener('resize', updateReadingProgress);
+
+        function setTheme(theme) {
+            if (theme === 'parchment') {
+                document.documentElement.removeAttribute('data-theme');
+            } else {
+                document.documentElement.setAttribute('data-theme', theme);
+            }
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.style.backgroundColor = 'transparent';
+                btn.style.color = 'var(--text-secondary)';
+            });
+            const activeBtn = document.getElementById('btn-theme-' + theme);
+            if (activeBtn) {
+                activeBtn.style.backgroundColor = 'var(--accent-ember)';
+                activeBtn.style.color = '#FFFFFF';
+            }
+        }
+
+        const fontSizes = { small: '1.02rem', default: '1.16rem', large: '1.31rem' };
+        function setFontSize(sizeKey) {
+            document.documentElement.style.setProperty('--essay-font-size', fontSizes[sizeKey] || fontSizes.default);
+            document.querySelectorAll('.size-btn').forEach(btn => {
+                btn.style.backgroundColor = 'transparent';
+                btn.style.color = 'var(--text-secondary)';
+            });
+            const activeBtn = document.getElementById('btn-size-' + sizeKey);
+            if (activeBtn) {
+                activeBtn.style.backgroundColor = 'var(--accent-ember)';
+                activeBtn.style.color = '#FFFFFF';
+            }
+        }
+
+        // C.A.T.S. Tradeoffs Filter & Component Highlighting
+        function filterTradeoffs(category) {
+            document.querySelectorAll('.tr-filter').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.style.backgroundColor = 'var(--accent-ember)';
+                    btn.style.color = '#FFFFFF';
+                    btn.style.borderColor = 'var(--accent-ember)';
+                } else {
+                    btn.style.backgroundColor = 'transparent';
+                    btn.style.color = 'var(--text-secondary)';
+                    btn.style.borderColor = 'var(--border-hairline)';
+                }
+            });
+            document.querySelectorAll('.tr-card').forEach(card => {
+                card.style.display = (category === 'all' || card.dataset.category === category) ? 'block' : 'none';
+            });
+        }
+
+        let activeComp = null;
+        function highlightComp(compId, cardEl) {
+            if (activeComp === compId) { clearHighlight(); return; }
+            clearHighlight();
+            activeComp = compId;
+            cardEl.style.borderColor = 'var(--accent-ember)';
+            cardEl.style.backgroundColor = 'var(--accent-ember-soft)';
+            const mentions = document.querySelectorAll(`#panel-cats .cite-mention[data-comp="${compId}"]`);
+            mentions.forEach(el => el.classList.add('is-highlighted'));
+            document.getElementById('clear-highlight-btn').classList.remove('hidden');
+            if (mentions.length > 0) {
+                mentions[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function clearHighlight() {
+            activeComp = null;
+            document.querySelectorAll('#panel-cats .cite-mention.is-highlighted').forEach(el => el.classList.remove('is-highlighted'));
+            document.querySelectorAll('#panel-cats .comp-card').forEach(card => {
+                card.style.borderColor = '';
+                card.style.backgroundColor = '';
+            });
+            document.getElementById('clear-highlight-btn').classList.add('hidden');
+        }
+
+        // D.O.G.S. Tradeoffs Filter & Component Highlighting
+        function filterDogsTradeoffs(category) {
+            document.querySelectorAll('.dogs-tr-filter').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.style.backgroundColor = 'var(--accent-ember)';
+                    btn.style.color = '#FFFFFF';
+                    btn.style.borderColor = 'var(--accent-ember)';
+                } else {
+                    btn.style.backgroundColor = 'transparent';
+                    btn.style.color = 'var(--text-secondary)';
+                    btn.style.borderColor = 'var(--border-hairline)';
+                }
+            });
+            document.querySelectorAll('.dogs-tr-card').forEach(card => {
+                card.style.display = (category === 'all' || card.dataset.category === category) ? 'block' : 'none';
+            });
+        }
+
+        let activeDogsComp = null;
+        function highlightDogsComp(compId, cardEl) {
+            if (activeDogsComp === compId) { clearDogsHighlight(); return; }
+            clearDogsHighlight();
+            activeDogsComp = compId;
+            cardEl.style.borderColor = 'var(--accent-ember)';
+            cardEl.style.backgroundColor = 'var(--accent-ember-soft)';
+            const mentions = document.querySelectorAll(`#panel-dogs .cite-mention[data-comp="${compId}"]`);
+            mentions.forEach(el => el.classList.add('is-highlighted'));
+            document.getElementById('dogs-clear-highlight-btn').classList.remove('hidden');
+            if (mentions.length > 0) {
+                mentions[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function clearDogsHighlight() {
+            activeDogsComp = null;
+            document.querySelectorAll('#panel-dogs .cite-mention.is-highlighted').forEach(el => el.classList.remove('is-highlighted'));
+            document.querySelectorAll('#panel-dogs .dogs-comp-card').forEach(card => {
+                card.style.borderColor = '';
+                card.style.backgroundColor = '';
+            });
+            document.getElementById('dogs-clear-highlight-btn').classList.add('hidden');
+        }
+
+        window.addEventListener('hashchange', () => {
+            const hash = window.location.hash.toLowerCase();
+            if (hash === '#dogs') switchSystem('dogs', { scroll: true, updateHash: false });
+            else if (hash === '#cats') switchSystem('cats', { scroll: true, updateHash: false });
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setTheme('parchment');
+            setFontSize('default');
+            filterTradeoffs('all');
+            filterDogsTradeoffs('all');
+            const initialSys = window.location.hash.toLowerCase() === '#dogs' ? 'dogs' : 'cats';
+            switchSystem(initialSys, { scroll: false, updateHash: false });
+        });
+    </script>
+</body>
+</html>

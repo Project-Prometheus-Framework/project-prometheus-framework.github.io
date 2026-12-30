@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="FJ">
+    <title>The Return of Prometheus — Philosophy-Driven Mission | Project Prometheus Framework</title>
+    <meta name="description" content="Philosophy-driven mission of Project Prometheus Framework (PPF): what Romanticism’s revolt against pure calculation and industrial uniformity reveals about owned, human-centered open-source AI.">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Editorial Google Fonts: Cormorant Garamond, Source Serif 4, and Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        serif: ['"Source Serif 4"', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Theme Custom Properties for Parchment, Paper, and Nocturne */
+        :root {
+            --bg-page: #F6F1E7;
+            --bg-surface: #EFE8D8;
+            --bg-elevated: #FAF6EE;
+            --text-primary: #1F1C18;
+            --text-secondary: #585046;
+            --text-muted: #7C7265;
+            --border-hairline: #D8CFC0;
+            --accent-ember: #B84A27;
+            --accent-ember-soft: rgba(184, 74, 39, 0.14);
+            --highlight-bg: rgba(184, 74, 39, 0.22);
+            --header-glass: rgba(246, 241, 231, 0.92);
+        }
+
+        [data-theme="paper"] {
+            --bg-page: #FFFFFF;
+            --bg-surface: #F7F7F5;
+            --bg-elevated: #FFFFFF;
+            --text-primary: #141413;
+            --text-secondary: #4A4A46;
+            --text-muted: #73736E;
+            --border-hairline: #E2E2DD;
+            --accent-ember: #B84A27;
+            --accent-ember-soft: rgba(184, 74, 39, 0.1);
+            --highlight-bg: rgba(184, 74, 39, 0.18);
+            --header-glass: rgba(255, 255, 255, 0.92);
+        }
+
+        [data-theme="nocturne"] {
+            --bg-page: #141413;
+            --bg-surface: #1E1D1B;
+            --bg-elevated: #242320;
+            --text-primary: #EAE5DC;
+            --text-secondary: #B5ADA0;
+            --text-muted: #888075;
+            --border-hairline: #312E2A;
+            --accent-ember: #E06D44;
+            --accent-ember-soft: rgba(224, 109, 68, 0.15);
+            --highlight-bg: rgba(224, 109, 68, 0.28);
+            --header-glass: rgba(20, 20, 19, 0.92);
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            transition: background-color 0.35s ease, color 0.35s ease;
+            overflow-x: hidden;
+        }
+
+        .surface-box {
+            background-color: var(--bg-surface);
+            border-color: var(--border-hairline);
+            transition: background-color 0.35s ease, border-color 0.35s ease;
+        }
+
+        .elevated-card {
+            background-color: var(--bg-elevated);
+            border-color: var(--border-hairline);
+            transition: all 0.25s ease;
+        }
+
+        .hairline {
+            border-color: var(--border-hairline);
+        }
+
+        .sticky-bar {
+            background-color: var(--header-glass);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-color: var(--border-hairline);
+        }
+
+        /* Editorial Drop Cap on First Paragraph */
+        .drop-cap::first-letter {
+            float: left;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 4.35rem;
+            line-height: 0.82;
+            padding-top: 0.25rem;
+            padding-right: 0.75rem;
+            padding-bottom: 0.1rem;
+            font-weight: 600;
+            color: var(--accent-ember);
+        }
+
+        /* Article Body Font Sizing */
+        .prose-essay {
+            font-size: var(--essay-font-size, 1.1875rem);
+            line-height: 1.82;
+            transition: font-size 0.2s ease;
+        }
+
+        /* Interactive Citation Mention Highlight */
+        .cite-mention {
+            border-bottom: 1px dotted var(--accent-ember);
+            transition: background-color 0.35s ease, box-shadow 0.35s ease;
+            border-radius: 3px;
+            padding: 0 2px;
+        }
+
+        .cite-mention.is-highlighted {
+            background-color: var(--highlight-bg);
+            box-shadow: 0 0 0 3px var(--highlight-bg);
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        /* Subtle Flame Flicker Animation in Hero SVG */
+        @keyframes emberPulse {
+            0%, 100% { opacity: 0.88; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.03); }
+        }
+        .flame-glow {
+            transform-origin: 485px 250px;
+            animation: emberPulse 4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-[#B84A27]/20">
+
+    <!-- Sticky Reader Utility Header -->
+    <header class="sticky top-0 z-50 sticky-bar border-b transition-colors duration-300">
+        <!-- Top Reading Progress Line -->
+        <div class="w-full h-[3px] bg-transparent">
+            <div id="reading-progress" class="h-full bg-[#B84A27] transition-all duration-100 ease-out" style="width: 0%;"></div>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-2">
+            <!-- Brand & Back to Organization Index -->
+            <div class="flex items-center gap-3 min-w-0">
+                <a href="index.html" class="flex items-center gap-2.5 group focus:outline-none truncate">
+                    <span class="w-2 h-2 rounded-full bg-[#B84A27] inline-block shrink-0"></span>
+                    <span class="font-display font-bold tracking-[0.14em] text-sm sm:text-base uppercase truncate">Project Prometheus Framework</span>
+                </a>
+                <nav aria-label="Primary pages" class="hidden md:flex items-center gap-4 ml-4 pl-4 border-l hairline text-xs font-sans" style="color: var(--text-secondary);">
+                    <a href="index.html" class="hover:text-[#B84A27] transition-colors">Index</a>
+                    <a href="philosophy-driven-mission.html" class="text-[#B84A27] font-semibold">Philosophy</a>
+                    <a href="data-driven-mission.html" class="hover:text-[#B84A27] transition-colors">Data Evidence</a>
+                    <a href="system-design.html" class="hover:text-[#B84A27] transition-colors">System Design</a>
+                </nav>
+            </div>
+
+            <!-- Reader Controls: Theme & Font Size -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <!-- Theme Switcher -->
+                <div role="group" aria-label="Reading theme" class="flex items-center p-0.5 rounded-lg border hairline surface-box text-xs font-sans">
+                    <button type="button" onclick="setTheme('parchment')" id="btn-theme-parchment" class="theme-btn px-2.5 py-1.5 rounded-md font-medium transition-all cursor-pointer" title="Warm Parchment Theme">
+                        Parchment
+                    </button>
+                    <button type="button" onclick="setTheme('paper')" id="btn-theme-paper" class="theme-btn px-2.5 py-1.5 rounded-md font-medium transition-all cursor-pointer" title="Crisp Paper Theme">
+                        Paper
+                    </button>
+                    <button type="button" onclick="setTheme('nocturne')" id="btn-theme-nocturne" class="theme-btn px-2.5 py-1.5 rounded-md font-medium transition-all cursor-pointer" title="Dark Nocturne Theme">
+                        Nocturne
+                    </button>
+                </div>
+
+                <!-- Font Size Switcher -->
+                <div role="group" aria-label="Text size" class="hidden sm:flex items-center p-0.5 rounded-lg border hairline surface-box font-serif">
+                    <button type="button" onclick="setFontSize('small')" id="btn-size-small" class="size-btn px-2.5 py-1 rounded-md text-xs transition-all cursor-pointer" title="Smaller text">
+                        A-
+                    </button>
+                    <button type="button" onclick="setFontSize('default')" id="btn-size-default" class="size-btn px-2.5 py-1 rounded-md text-sm font-semibold transition-all cursor-pointer" title="Default text">
+                        A
+                    </button>
+                    <button type="button" onclick="setFontSize('large')" id="btn-size-large" class="size-btn px-2.5 py-1 rounded-md text-base font-semibold transition-all cursor-pointer" title="Larger text">
+                        A+
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Publication Masthead Banner -->
+    <div class="max-w-4xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14 pb-6 text-center border-b hairline">
+        <p class="font-display text-2xl sm:text-3xl font-bold tracking-[0.22em] uppercase">THE PROMETHEUS REVIEW</p>
+        <p class="font-serif italic text-sm sm:text-base mt-1" style="color: var(--text-secondary);">Project Prometheus Framework &bull; Essays on Philosophy, Human Agency &amp; Owned Software</p>
+    </div>
+
+    <!-- Main Article Container -->
+    <main class="max-w-4xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14 pb-20">
+        
+        <!-- Article Header -->
+        <header class="max-w-3xl mx-auto text-center mb-10 sm:mb-12">
+            <div class="inline-flex items-center gap-2 mb-4">
+                <span class="font-sans text-[11px] sm:text-xs font-semibold tracking-[0.18em] uppercase text-[#B84A27]">
+                    PHILOSOPHY-DRIVEN MISSION &bull; CULTURAL &amp; CRITICAL THEORY
+                </span>
+            </div>
+
+            <h1 class="font-display font-semibold text-4xl sm:text-6xl lg:text-[4.25rem] leading-[1.06] tracking-tight mb-5">
+                The Return of Prometheus
+            </h1>
+
+            <p class="font-serif italic text-lg sm:text-2xl leading-relaxed max-w-2xl mx-auto mb-7" style="color: var(--text-secondary);">
+                What Romanticism’s Revolt Against Pure Logic, Folk Erasure, and the First Industrial Revolution Reveals About the Age of AI—and Why Intelligence Must Become Owned Software
+            </p>
+
+            <!-- Metadata Bar (No Email, No Institution Text) -->
+            <div class="flex flex-wrap items-center justify-center gap-3 text-xs font-sans tracking-wider uppercase py-3 border-y hairline" style="color: var(--text-muted);">
+                <span>By FJ</span>
+                <span aria-hidden="true">•</span>
+                <span>6 Min Read</span>
+                <span aria-hidden="true">•</span>
+                <span>Project Prometheus Framework</span>
+            </div>
+        </header>
+
+        <!-- Fine-Art Framed SVG Editorial Illustration -->
+        <figure class="my-10 sm:my-14">
+            <div class="p-3 sm:p-5 rounded-xl border hairline surface-box shadow-sm">
+                <div class="rounded-lg overflow-hidden border hairline bg-[#181715]">
+                    <svg viewBox="0 0 960 460" class="w-full h-auto block" role="img" aria-label="Editorial illustration contrasting Enlightenment Neoclassical columns, Euclidean geometry, and clockwork gears on the left with Gothic cathedral arches, misty Romantic mountains, forest silhouettes, and a glowing Promethean flame on the right.">
+                        <defs>
+                            <linearGradient id="leftSky" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#1E2936"/>
+                                <stop offset="65%" stop-color="#2E3F51"/>
+                                <stop offset="100%" stop-color="#4A5D6E"/>
+                            </linearGradient>
+
+                            <linearGradient id="rightSky" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#1C1926"/>
+                                <stop offset="48%" stop-color="#48292B"/>
+                                <stop offset="82%" stop-color="#B8532A"/>
+                                <stop offset="100%" stop-color="#E69A4C"/>
+                            </linearGradient>
+
+                            <linearGradient id="skyBlend" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+                                <stop offset="42%" stop-color="#ffffff" stop-opacity="0"/>
+                                <stop offset="58%" stop-color="#ffffff" stop-opacity="1"/>
+                                <stop offset="100%" stop-color="#ffffff" stop-opacity="1"/>
+                            </linearGradient>
+
+                            <mask id="rightSkyMask">
+                                <rect x="0" y="0" width="960" height="460" fill="url(#skyBlend)"/>
+                            </mask>
+
+                            <radialGradient id="flameAura" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#FFE699" stop-opacity="0.95"/>
+                                <stop offset="30%" stop-color="#F27935" stop-opacity="0.65"/>
+                                <stop offset="68%" stop-color="#B84A27" stop-opacity="0.22"/>
+                                <stop offset="100%" stop-color="#B84A27" stop-opacity="0"/>
+                            </radialGradient>
+
+                            <linearGradient id="mistLayer" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#F5E6D3" stop-opacity="0.05"/>
+                                <stop offset="50%" stop-color="#F5E6D3" stop-opacity="0.52"/>
+                                <stop offset="100%" stop-color="#261D1A" stop-opacity="0.85"/>
+                            </linearGradient>
+
+                            <linearGradient id="marbleCol" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#B9C2C9"/>
+                                <stop offset="35%" stop-color="#E7ECEF"/>
+                                <stop offset="70%" stop-color="#AEB8C0"/>
+                                <stop offset="100%" stop-color="#7D8892"/>
+                            </linearGradient>
+
+                            <linearGradient id="brassGear" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#D4AF6A"/>
+                                <stop offset="50%" stop-color="#9E7B3C"/>
+                                <stop offset="100%" stop-color="#694E20"/>
+                            </linearGradient>
+                        </defs>
+
+                        <rect width="960" height="460" fill="url(#leftSky)"/>
+                        <rect width="960" height="460" fill="url(#rightSky)" mask="url(#rightSkyMask)"/>
+
+                        <!-- LEFT SIDE: Euclidean Geometric Construction Lines & Compass Arcs -->
+                        <g stroke="#9BB4C9" stroke-opacity="0.26" fill="none" stroke-width="1">
+                            <path d="M40 0 V460 M80 0 V460 M120 0 V460 M160 0 V460 M200 0 V460 M240 0 V460 M280 0 V460 M320 0 V460 M360 0 V460 M400 0 V460"/>
+                            <path d="M0 40 H440 M0 80 H440 M0 120 H440 M0 160 H440 M0 200 H440 M0 240 H440 M0 280 H440 M0 320 H440 M0 360 H440 M0 400 H440"/>
+                            <circle cx="210" cy="145" r="95" stroke="#D8E6F2" stroke-opacity="0.35"/>
+                            <circle cx="210" cy="145" r="58" stroke-dasharray="4 4"/>
+                            <polygon points="210,50 292,192 128,192" stroke="#E5C07B" stroke-opacity="0.45" stroke-width="1.2"/>
+                            <rect x="152" y="87" width="116" height="116" stroke="#D8E6F2" stroke-opacity="0.3"/>
+                            <line x1="80" y1="275" x2="340" y2="15" stroke="#E5C07B" stroke-opacity="0.3"/>
+                        </g>
+
+                        <!-- LEFT SIDE: Mechanical Clockwork Gears -->
+                        <g transform="translate(335, 130)" opacity="0.85">
+                            <circle cx="0" cy="0" r="44" fill="none" stroke="url(#brassGear)" stroke-width="7"/>
+                            <circle cx="0" cy="0" r="28" fill="none" stroke="url(#brassGear)" stroke-width="3"/>
+                            <circle cx="0" cy="0" r="8" fill="url(#brassGear)"/>
+                            <line x1="-44" y1="0" x2="44" y2="0" stroke="url(#brassGear)" stroke-width="4"/>
+                            <line x1="0" y1="-44" x2="0" y2="44" stroke="url(#brassGear)" stroke-width="4"/>
+                            <line x1="-31" y1="-31" x2="31" y2="31" stroke="url(#brassGear)" stroke-width="3"/>
+                            <line x1="-31" y1="31" x2="31" y2="-31" stroke="url(#brassGear)" stroke-width="3"/>
+                            <g fill="url(#brassGear)">
+                                <rect x="-4" y="-52" width="8" height="9"/><rect x="-4" y="43" width="8" height="9"/>
+                                <rect x="-52" y="-4" width="9" height="8"/><rect x="43" y="-4" width="9" height="8"/>
+                                <rect x="29" y="-36" width="8" height="8" transform="rotate(45 33 -32)"/>
+                                <rect x="-37" y="28" width="8" height="8" transform="rotate(45 -33 32)"/>
+                                <rect x="-37" y="-36" width="8" height="8" transform="rotate(-45 -33 -32)"/>
+                                <rect x="29" y="28" width="8" height="8" transform="rotate(-45 33 32)"/>
+                            </g>
+                        </g>
+
+                        <g transform="translate(396, 184)" opacity="0.78">
+                            <circle cx="0" cy="0" r="26" fill="none" stroke="url(#brassGear)" stroke-width="5"/>
+                            <circle cx="0" cy="0" r="6" fill="url(#brassGear)"/>
+                            <line x1="-26" y1="0" x2="26" y2="0" stroke="url(#brassGear)" stroke-width="3"/>
+                            <line x1="0" y1="-26" x2="0" y2="26" stroke="url(#brassGear)" stroke-width="3"/>
+                            <g fill="url(#brassGear)">
+                                <rect x="-3" y="-32" width="6" height="7"/><rect x="-3" y="25" width="6" height="7"/>
+                                <rect x="-32" y="-3" width="7" height="6"/><rect x="25" y="-3" width="7" height="6"/>
+                            </g>
+                        </g>
+
+                        <!-- LEFT SIDE: Neoclassical Pediment & Fluted Doric Columns -->
+                        <g>
+                            <polygon points="35,165 215,92 395,165" fill="#DCE3E8" stroke="#687682" stroke-width="1.5"/>
+                            <polygon points="62,160 215,102 368,160" fill="#9AA7B2"/>
+                            <rect x="45" y="165" width="340" height="16" fill="#CBD4DC" stroke="#687682" stroke-width="1"/>
+                            <rect x="52" y="181" width="326" height="10" fill="#8C99A4"/>
+
+                            <rect x="72" y="191" width="34" height="225" fill="url(#marbleCol)"/>
+                            <rect x="66" y="191" width="46" height="8" fill="#E7ECEF"/>
+                            <rect x="64" y="416" width="50" height="10" fill="#B9C2C9"/>
+                            <line x1="81" y1="199" x2="81" y2="416" stroke="#7A8691" stroke-width="1"/>
+                            <line x1="89" y1="199" x2="89" y2="416" stroke="#7A8691" stroke-width="1"/>
+                            <line x1="97" y1="199" x2="97" y2="416" stroke="#7A8691" stroke-width="1"/>
+
+                            <rect x="198" y="191" width="34" height="225" fill="url(#marbleCol)"/>
+                            <rect x="192" y="191" width="46" height="8" fill="#E7ECEF"/>
+                            <rect x="190" y="416" width="50" height="10" fill="#B9C2C9"/>
+                            <line x1="207" y1="199" x2="207" y2="416" stroke="#7A8691" stroke-width="1"/>
+                            <line x1="215" y1="199" x2="215" y2="416" stroke="#7A8691" stroke-width="1"/>
+                            <line x1="223" y1="199" x2="223" y2="416" stroke="#7A8691" stroke-width="1"/>
+
+                            <rect x="324" y="191" width="34" height="225" fill="url(#marbleCol)" opacity="0.88"/>
+                            <rect x="318" y="191" width="46" height="8" fill="#E7ECEF" opacity="0.88"/>
+                            <rect x="316" y="416" width="50" height="10" fill="#B9C2C9" opacity="0.88"/>
+                            <line x1="333" y1="199" x2="333" y2="416" stroke="#7A8691" stroke-width="1"/>
+                            <line x1="341" y1="199" x2="341" y2="416" stroke="#7A8691" stroke-width="1"/>
+
+                            <rect x="30" y="426" width="415" height="16" fill="#9AA7B2"/>
+                            <rect x="15" y="442" width="440" height="18" fill="#778490"/>
+                        </g>
+
+                        <!-- RIGHT SIDE: Misty Romantic Mountain Peaks -->
+                        <g>
+                            <polygon points="480,340 575,145 645,235 730,110 825,215 900,130 960,210 960,460 480,460" fill="#2D1F27" opacity="0.85"/>
+                            <polyline points="575,145 645,235 730,110 825,215 900,130 960,210" fill="none" stroke="#E89B58" stroke-width="1.5" stroke-opacity="0.55"/>
+                            <path d="M430,305 Q540,275 650,300 T860,285 T960,300 L960,460 L430,460 Z" fill="url(#mistLayer)"/>
+                            <path d="M450,335 Q580,310 700,332 T960,320 L960,460 L450,460 Z" fill="#F2DEC4" opacity="0.18"/>
+                        </g>
+
+                        <!-- CENTER-RIGHT: Gothic Cathedral Arches & Rose Tracery -->
+                        <g stroke="#F0C896" fill="none">
+                            <path d="M510,435 L510,205 Q510,125 565,78 Q620,125 620,205 L620,435" stroke-width="3" stroke-opacity="0.72"/>
+                            <path d="M524,435 L524,212 Q524,142 565,100 Q606,142 606,212 L606,435" stroke-width="1.4" stroke-opacity="0.5"/>
+                            <path d="M620,435 L620,235 Q620,165 668,125 Q716,165 716,235 L716,435" stroke-width="2.5" stroke-opacity="0.62"/>
+                            <path d="M632,435 L632,240 Q632,180 668,144 Q704,180 704,240 L704,435" stroke-width="1.2" stroke-opacity="0.42"/>
+
+                            <circle cx="565" cy="175" r="24" stroke-width="1.6" stroke-opacity="0.65"/>
+                            <circle cx="565" cy="175" r="8" stroke-width="1.2" stroke-opacity="0.65"/>
+                            <line x1="565" y1="151" x2="565" y2="199" stroke-width="1" stroke-opacity="0.5"/>
+                            <line x1="541" y1="175" x2="589" y2="175" stroke-width="1" stroke-opacity="0.5"/>
+                            <line x1="548" y1="158" x2="582" y2="192" stroke-width="1" stroke-opacity="0.5"/>
+                            <line x1="582" y1="158" x2="548" y2="192" stroke-width="1" stroke-opacity="0.5"/>
+
+                            <line x1="565" y1="205" x2="565" y2="435" stroke-width="1.2" stroke-opacity="0.4"/>
+                            <line x1="668" y1="215" x2="668" y2="435" stroke-width="1.2" stroke-opacity="0.35"/>
+                        </g>
+
+                        <!-- RIGHT FOREGROUND: Grimm Brothers Dark Forest Pine Silhouettes -->
+                        <g fill="#141112">
+                            <polygon points="735,445 758,335 781,445"/>
+                            <polygon points="740,395 758,315 776,395"/>
+                            <polygon points="772,445 802,295 832,445"/>
+                            <polygon points="778,380 802,272 826,380"/>
+                            <polygon points="784,330 802,252 820,330"/>
+                            <polygon points="822,445 855,315 888,445"/>
+                            <polygon points="830,385 855,288 880,385"/>
+                            <polygon points="875,445 915,275 955,445"/>
+                            <polygon points="883,375 915,248 947,375"/>
+                            <polygon points="892,320 915,224 938,320"/>
+                            <path d="M445,460 Q560,415 695,432 T960,410 L960,460 Z" fill="#141112"/>
+                        </g>
+
+                        <!-- CENTER HINGE: Craggy Promethean Rock & Glowing Sacred Fire -->
+                        <g>
+                            <polygon points="435,460 458,355 478,325 498,328 518,365 545,460" fill="#181413"/>
+                            <circle cx="485" cy="245" r="135" fill="url(#flameAura)" class="flame-glow"/>
+                            <path d="M476,326 L481,278 L491,278 L496,326 Z" fill="#2B211E"/>
+                            <path d="M471,278 Q486,286 501,278 L496,271 L476,271 Z" fill="#D98A4E"/>
+                            <path d="M486,274 C466,256 468,228 484,202 C481,220 492,226 494,212 C506,232 504,258 486,274 Z" fill="#E86228"/>
+                            <path d="M486,272 C474,258 476,238 486,218 C495,236 497,258 486,272 Z" fill="#F6B249"/>
+                            <path d="M486,270 C480,261 481,248 486,236 C491,248 492,261 486,270 Z" fill="#FFF5CC"/>
+                            <circle cx="472" cy="188" r="2" fill="#FFD27D" opacity="0.85"/>
+                            <circle cx="498" cy="176" r="1.6" fill="#FF9E5E" opacity="0.8"/>
+                            <circle cx="483" cy="162" r="1.4" fill="#FFE699" opacity="0.7"/>
+                            <circle cx="505" cy="195" r="1.8" fill="#FFD27D" opacity="0.75"/>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+            <figcaption class="mt-3 text-center font-sans text-xs sm:text-[13px] tracking-wide leading-relaxed max-w-2xl mx-auto" style="color: var(--text-muted);">
+                <span class="font-semibold uppercase tracking-wider text-[#B84A27]">Plate I —</span>
+                From Enlightenment geometry, classical symmetry, and mechanical clockwork (left) to Gothic stone arches, the Romantic sublime, and Promethean fire (right).
+            </figcaption>
+        </figure>
+
+        <!-- Essay Prose Body -->
+        <article id="essay-body" class="max-w-[68ch] mx-auto font-serif prose-essay space-y-7">
+            
+            <!-- Introduction with Drop Cap -->
+            <p class="drop-cap">
+                When the eighteenth-century Enlightenment crowned pure science, mathematics, and cold logic as the supreme measures of truth—and the First Industrial Revolution began reducing human labor to factory mechanics—Romanticism erupted as a fierce counter-revolution. Poets, painters, and architects insisted that a society governed solely by calculation and efficiency was hollowing out the human spirit. Rather than treating humanity as a rational cog inside a cosmic or industrial machine, Romanticism placed the complete, feeling, imperfect human being back at the center of culture. Today, as generative artificial intelligence is hailed as the next Industrial Revolution—automating art, architecture, writing, and humanities research—society is replaying the exact philosophical struggle first waged by the Romantics over two centuries ago.
+            </p>
+
+            <!-- Section I -->
+            <section class="pt-4">
+                <div class="flex items-center gap-4 mb-5">
+                    <div class="h-px flex-1 hairline border-t"></div>
+                    <span class="text-[#B84A27] text-xs font-sans tracking-[0.2em] uppercase">Section I</span>
+                    <div class="h-px flex-1 hairline border-t"></div>
+                </div>
+                <h2 class="font-display font-semibold text-2xl sm:text-3xl leading-snug mb-5 text-center sm:text-left">
+                    I. Myth, Folklore, and the Reclaiming of “Superstition”
+                </h2>
+                <p>
+                    Nowhere is this shift clearer than in how Romanticism reclaimed myth, rebellion, and the very realms of human imagination that Enlightenment thinkers had dismissed as irrational "superstition." While Enlightenment Neoclassicism favored Hercules, the disciplined hero whose twelve labors imposed rational civic order, Romanticism elevated Prometheus, the defiant Titan who stole divine fire for humanity. In German literature, <span class="cite-mention" data-thinker="goethe"><strong>Johann Wolfgang von Goethe</strong> turned this myth into a manifesto of artistic autonomy in his ode <em>Prometheus</em> (1774)</span>, celebrating a creator who rejects rigid authority to form human beings capable of weeping, suffering, and rejoicing. Soon after, <span class="cite-mention" data-thinker="schiller"><strong>Friedrich Schiller</strong>, in <em>On the Aesthetic Education of Man</em> (1795)</span>, warned that reducing people to utilitarian specialists fractured their inner humanity, while <span class="cite-mention" data-thinker="friedrich"><strong>Caspar David Friedrich</strong> captured this introspective awe in <em>Wanderer above the Sea of Fog</em> (c. 1817)</span>, placing a solitary figure before an untamable landscape beyond mathematical control. At the same time, <span class="cite-mention" data-thinker="grimm"><strong>Jacob and Wilhelm Grimm</strong> published <em>Kinder- und Hausmärchen</em> (<em>Grimm’s Fairy Tales</em>, 1812)</span>, deliberately gathering ancient oral folktales, forest mysticism, and ancestral legends. Where Enlightenment rationalists saw only backward superstition to be eradicated by science, the Brothers Grimm recognized collective human memory, mystery, and emotional truth.
+                </p>
+            </section>
+
+            <!-- Section II -->
+            <section class="pt-4">
+                <div class="flex items-center gap-4 mb-5">
+                    <div class="h-px flex-1 hairline border-t"></div>
+                    <span class="text-[#B84A27] text-xs font-sans tracking-[0.2em] uppercase">Section II</span>
+                    <div class="h-px flex-1 hairline border-t"></div>
+                </div>
+                <h2 class="font-display font-semibold text-2xl sm:text-3xl leading-snug mb-5 text-center sm:text-left">
+                    II. From Neoclassical Grids to the Romantic Gothic Revival
+                </h2>
+                <p>
+                    Architecture underwent the exact same revolt—turning away from Enlightenment geometry toward the Romantic Gothic Revival. Throughout the eighteenth century, Neoclassical architects prized Greco-Roman symmetry, strict mathematical ratios, and uniform grids that mirrored Newtonian physics. Romantic thinkers rejected that sterile perfection in favor of medieval Gothic cathedrals, where soaring vaults, shadowy recesses, and organic asymmetry evoked spiritual wonder. In <span class="cite-mention" data-thinker="hugo"><em>Notre-Dame de Paris</em> (1831), <strong>Victor Hugo</strong></span> championed Gothic architecture as humanity’s grandest collective book of stone, sparking a wave of medieval preservation across Europe. Two decades later, in <span class="cite-mention" data-thinker="ruskin"><em>The Stones of Venice</em> (1851–1853), <strong>John Ruskin</strong></span> went even further, arguing that the irregular, imperfect carvings of medieval stone masons were infinitely superior to machine-made classical precision because every visible flaw proved that a free, thinking human hand had shaped the stone.
+                </p>
+
+                <!-- Editorial Pull Quote -->
+                <blockquote class="my-9 sm:my-11 py-6 px-6 sm:px-10 border-y hairline text-center relative">
+                    <span class="block font-display text-4xl text-[#B84A27] leading-none mb-2" aria-hidden="true">“</span>
+                    <p class="font-display italic font-medium text-2xl sm:text-[1.85rem] leading-snug">
+                        “Every visible flaw proved that a free, thinking human hand had shaped the stone.”
+                    </p>
+                    <footer class="mt-3 font-sans text-xs uppercase tracking-[0.16em]" style="color: var(--text-muted);">
+                        — On John Ruskin’s <em>The Stones of Venice</em> (1851–1853)
+                    </footer>
+                </blockquote>
+            </section>
+
+            <!-- Section III -->
+            <section class="pt-2">
+                <div class="flex items-center gap-4 mb-5">
+                    <div class="h-px flex-1 hairline border-t"></div>
+                    <span class="text-[#B84A27] text-xs font-sans tracking-[0.2em] uppercase">Section III</span>
+                    <div class="h-px flex-1 hairline border-t"></div>
+                </div>
+                <h2 class="font-display font-semibold text-2xl sm:text-3xl leading-snug mb-5 text-center sm:text-left">
+                    III. Clockwork Automatons and the Uncanny Valley
+                </h2>
+                <p>
+                    As industrial machinery grew more sophisticated, Romantic writers also foresaw the uncanny anxiety of artificial intelligence—the creation of flawless simulations devoid of a soul. In <span class="cite-mention" data-thinker="hoffmann"><strong>E.T.A. Hoffmann’s</strong> dark Romantic novella <em>Der Sandmann</em> (1816)</span>, the protagonist is deceived into loving Olimpia, a clockwork automaton whose singing and dancing display impeccable mechanical accuracy, yet whose hollow eyes and rigid rhythm disturb everyone around her. Two years later, <span class="cite-mention" data-thinker="shelley"><strong>Mary Shelley</strong> deepened this warning in <em>Frankenstein; or, The Modern Prometheus</em> (1818)</span>, portraying scientific ambition detached from empathy and moral responsibility as a creator’s undoing. By the late nineteenth century, <span class="cite-mention" data-thinker="morris"><strong>William Morris</strong>, in <em>Hopes and Fears for Art</em> (1882)</span>, carried that Romantic resistance into the Arts and Crafts movement, condemning soulless factory uniformity and defending the dignity of human workmanship.
+                </p>
+            </section>
+
+            <!-- Section IV -->
+            <section class="pt-4">
+                <div class="flex items-center gap-4 mb-5">
+                    <div class="h-px flex-1 hairline border-t"></div>
+                    <span class="text-[#B84A27] text-xs font-sans tracking-[0.2em] uppercase">Section IV</span>
+                    <div class="h-px flex-1 hairline border-t"></div>
+                </div>
+                <h2 class="font-display font-semibold text-2xl sm:text-3xl leading-snug mb-5 text-center sm:text-left">
+                    IV. The Neo-Romantic Defense in the Age of AI
+                </h2>
+                <p>
+                    Contemporary debates surrounding artificial intelligence echo these Romantic demands almost point for point. Just as mechanized looms once threatened traditional weavers and guilds, generative models now challenge illustrators, writers, architects, and humanities researchers with instantaneous, mathematically optimized output. In response, today’s creators and thinkers are staging a Neo-Romantic defense of human centrality: rejecting uniform algorithmic "slop," protecting cultural heritage and legal authorship, and valuing lived experience, vulnerability, and intentional imperfection over sterile perfection. Romanticism never halted the steam engine, nor will modern humanism erase artificial intelligence; instead, just as <span class="cite-mention" data-thinker="goethe">Goethe</span>, <span class="cite-mention" data-thinker="grimm">the Brothers Grimm</span>, <span class="cite-mention" data-thinker="ruskin">Ruskin</span>, <span class="cite-mention" data-thinker="hoffmann">Hoffmann</span>, <span class="cite-mention" data-thinker="shelley">Shelley</span>, and <span class="cite-mention" data-thinker="morris">Morris</span> insisted, it preserves the vital boundary between calculation and consciousness—reminding us that while science and machines can optimize how something is made, only human experience can decide why it matters.
+                </p>
+            </section>
+
+            <!-- Section V: Bridge into Project Prometheus Framework (Owned Software 2.0) -->
+            <section class="pt-4">
+                <div class="flex items-center gap-4 mb-5">
+                    <div class="h-px flex-1 hairline border-t"></div>
+                    <span class="text-[#B84A27] text-xs font-sans tracking-[0.2em] uppercase">Section V</span>
+                    <div class="h-px flex-1 hairline border-t"></div>
+                </div>
+                <h2 class="font-display font-semibold text-2xl sm:text-3xl leading-snug mb-5 text-center sm:text-left">
+                    V. Returning the Fire: From Humanist Critique to Owned Software
+                </h2>
+                <p>
+                    Philosophy alone, however, cannot defend human agency if the instruments of intelligence remain enclosed inside distant corporate temples. In classical myth, Prometheus took fire down from Olympus so ordinary mortals could warm their homes and forge their own tools. Today, artificial intelligence faces an analogous enclosure: compact models already run cleanly on ordinary laptop processors, yet dominant platforms insist intelligence must live inside gigawatt data centers, metered per token behind opaque interfaces that require continuous broadband, credit cards, and subscription dependency.
+                </p>
+                <p>
+                    Silicon Valley frequently compares cloud AI to electricity or the internet, implying that opting out is impossible. Yet true public infrastructure—electric grids, <code>TCP/IP</code>, or <code>HTTP</code>—rests on open, neutral protocols; an electric utility does not read the book beneath your lamp or raise its price 250-fold when you ask a harder question. When an interface hides memory limits, retrieval provenance, and caching behind a magic black box while urging humans to step out of the loop, it acts less like a utility—and less like a teacher—than an opaque master. A true teacher succeeds when the learner grows independent; a rented black box succeeds when dependency deepens.
+                </p>
+                <p>
+                    <strong>Project Prometheus Framework (PPF)</strong> translates this Neo-Romantic defense into runnable, open-source code. By treating AI as <em>Software 2.0</em>—downloaded, inspected, and executed offline on existing consumer hardware—our paired systems <strong>C.A.T.S.</strong> (a “glass-box” local tutor exposing memory bounds, sources, and caching) and <strong>D.O.G.S.</strong> (headless, human-in-the-loop deterministic automation) preserve human workmanship and local cultural knowledge without token tolls or cloud surveillance. Every architectural decision follows ten explicit commitments:
+                </p>
+
+                <!-- 10 P.R.O.M.E.T.H.E.U.S. Principles Grid -->
+                <div class="my-8 p-5 sm:p-6 rounded-xl border hairline surface-box font-sans">
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B84A27] mb-4 text-center">
+                        The Ten P.R.O.M.E.T.H.E.U.S. Principles
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-[13px]">
+                        <div class="p-3 rounded-lg border hairline elevated-card"><strong class="text-[#B84A27]">P — Privacy-First:</strong> Air-gapped execution on local hardware with zero outbound telemetry.</div>
+                        <div class="p-3 rounded-lg border hairline elevated-card"><strong class="text-[#B84A27]">R — Resource-Optimized:</strong> Engineered for standard consumer CPUs without discrete GPUs.</div>
+                        <div class="p-3 rounded-lg border hairline elevated-card"><strong class="text-[#B84A27]">O — Open-Source:</strong> Transparent code and open schemas inviting global community auditing.</div>
+                        <div class="p-3 rounded-lg border hairline elevated-card"><strong class="text-[#B84A27]">M — Model-Agnostic:</strong> Decoupled from any single vendor; swap open GGUF weights freely.</div>
+                        <div class="p-3 rounded-lg border hairline elevated-card"><strong class="text-[#B84A27]">E — Energy-Saving:</strong> Utilizes ambient, already-owned silicon instead of data-center grids.</div>
+                        <div class="p-3 rounded-lg border hairline elevated-card"><strong class="text-[#B84A27]">T — Token-Free:</strong> Zero subscription paywalls, zero per-token rents, zero usage meters.</div>
+                        <div class="p-3 rounded-lg border hairline elevated-card"><strong class="text-[#B84A27]">H — Human-Centric:</strong> Built strictly for Human-in-the-Loop augmentation, preserving agency.</div>
+                        <div class="p-3 rounded-lg border hairline elevated-card"><strong class="text-[#B84A27]">E — Education-Driven:</strong> Demystifies LLM mechanics where human tutors are scarce.</div>
+                        <div class="p-3 rounded-lg border hairline elevated-card"><strong class="text-[#B84A27]">U — User Sovereignty:</strong> Full operator control—immune to remote shutdown or deprecation.</div>
+                        <div class="p-3 rounded-lg border hairline elevated-card"><strong class="text-[#B84A27]">S — Self-Sustaining:</strong> Runs perpetually offline as an independent, self-contained utility.</div>
+                    </div>
+                </div>
+
+                <p>
+                    Just as the Brothers Grimm preserved local memory and Ruskin defended the free human hand, open local ecosystems allow educators, tradespeople, and communities worldwide to build culturally rooted tutors and tools that live on hardware they own—and ultimately share knowledge peer-to-peer without centralized gatekeepers. Philosophy without working code remains an essay; working code without philosophy merely repeats the extractive defaults of the status quo.
+                </p>
+
+                <!-- Action Links to Continue Into Data Report, System Design & Code -->
+                <div class="my-8 p-5 rounded-xl border hairline surface-box font-sans flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="text-center sm:text-left">
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B84A27]">Continue Exploring Project Prometheus</p>
+                        <p class="font-serif text-sm sm:text-base mt-0.5" style="color: var(--text-secondary);">Examine the empirical global evidence, technical architecture, or runnable open-source code.</p>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-2 shrink-0 text-xs font-medium">
+                        <a href="data-driven-mission.html" class="px-3.5 py-2 rounded-lg border hairline elevated-card hover:border-[#B84A27] transition-colors">Data Evidence &rarr;</a>
+                        <a href="system-design.html" class="px-3.5 py-2 rounded-lg border hairline elevated-card hover:border-[#B84A27] transition-colors">System Design &rarr;</a>
+                        <a href="https://github.com/Project-Prometheus-Framework" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-lg bg-[#B84A27] text-white hover:opacity-90 transition-opacity">GitHub Code &nearr;</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- End-of-Essay Colophon Ornament -->
+            <div class="pt-4 pb-2 flex items-center justify-center gap-3 text-[#B84A27]" aria-hidden="true">
+                <span class="w-8 h-px bg-current opacity-40"></span>
+                <span class="font-display text-lg">❖</span>
+                <span class="w-8 h-px bg-current opacity-40"></span>
+            </div>
+        </article>
+
+        <!-- Interactive Companion Dossier -->
+        <aside class="mt-14 pt-12 border-t hairline space-y-16">
+            
+            <!-- 1. Interactive Historical Mirror: 1800s vs. 2020s -->
+            <section aria-labelledby="mirror-heading">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                    <div>
+                        <p class="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A27] mb-1.5">Companion Dossier • Part I</p>
+                        <h3 id="mirror-heading" class="font-display text-3xl sm:text-4xl font-semibold">Historical Mirror: 1800s vs. 2020s</h3>
+                    </div>
+                    <!-- Filter Pills -->
+                    <div class="flex flex-wrap gap-1.5 font-sans text-xs">
+                        <button type="button" onclick="filterMirror('all')" class="mirror-filter px-3 py-1.5 rounded-full border hairline font-medium cursor-pointer transition-all" data-filter="all">All Dimensions</button>
+                        <button type="button" onclick="filterMirror('philosophy')" class="mirror-filter px-3 py-1.5 rounded-full border hairline font-medium cursor-pointer transition-all" data-filter="philosophy">Myth &amp; Mind</button>
+                        <button type="button" onclick="filterMirror('architecture')" class="mirror-filter px-3 py-1.5 rounded-full border hairline font-medium cursor-pointer transition-all" data-filter="architecture">Form &amp; Craft</button>
+                        <button type="button" onclick="filterMirror('automation')" class="mirror-filter px-3 py-1.5 rounded-full border hairline font-medium cursor-pointer transition-all" data-filter="automation">Machine &amp; AI</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5" id="mirror-grid">
+                    <!-- Card 1 -->
+                    <div class="mirror-card p-5 sm:p-6 rounded-xl border hairline surface-box" data-category="philosophy">
+                        <span class="inline-block font-sans text-[11px] font-semibold uppercase tracking-widest text-[#B84A27] mb-3">01 • Core Epistemology</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:border-r hairline sm:pr-4">
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">1800s Enlightenment &amp; Industry</p>
+                                <p class="font-serif text-sm sm:text-base leading-relaxed">Pure mathematics, Newtonian mechanics, and rational order crowned as supreme truth; folklore dismissed as superstition.</p>
+                            </div>
+                            <div>
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">2020s Generative AI Era</p>
+                                <p class="font-serif text-sm sm:text-base leading-relaxed">Statistical optimization, compute scaling, and algorithmic fluency treated as universal substitutes for human judgment.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="mirror-card p-5 sm:p-6 rounded-xl border hairline surface-box" data-category="architecture">
+                        <span class="inline-block font-sans text-[11px] font-semibold uppercase tracking-widest text-[#B84A27] mb-3">02 • Architecture &amp; Imperfection</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:border-r hairline sm:pr-4">
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">1800s Gothic Revival</p>
+                                <p class="font-serif text-sm sm:text-base leading-relaxed">John Ruskin &amp; Victor Hugo reject sterile Neoclassical grids, celebrating medieval hand-carved flaws as proof of human freedom.</p>
+                            </div>
+                            <div>
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">2020s Glass-Box &amp; Craft</p>
+                                <p class="font-serif text-sm sm:text-base leading-relaxed">Creators reject opaque synthetic "slop," elevating inspectable local tools, lived vulnerability, and intentional human control.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="mirror-card p-5 sm:p-6 rounded-xl border hairline surface-box" data-category="automation">
+                        <span class="inline-block font-sans text-[11px] font-semibold uppercase tracking-widest text-[#B84A27] mb-3">03 • The Uncanny Simulation</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:border-r hairline sm:pr-4">
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">1816–1818 Dark Romanticism</p>
+                                <p class="font-serif text-sm sm:text-base leading-relaxed">E.T.A. Hoffmann’s clockwork Olimpia and Mary Shelley’s <em>Modern Prometheus</em> warn of lifelike creations lacking empathy or soul.</p>
+                            </div>
+                            <div>
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">2020s Synthetic Media</p>
+                                <p class="font-serif text-sm sm:text-base leading-relaxed">Fluent text, voice, and agent generators mimic human expression with uncanny polish while lacking consciousness or moral stake.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 4 -->
+                    <div class="mirror-card p-5 sm:p-6 rounded-xl border hairline surface-box" data-category="philosophy">
+                        <span class="inline-block font-sans text-[11px] font-semibold uppercase tracking-widest text-[#B84A27] mb-3">04 • Cultural Memory &amp; Commons</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:border-r hairline sm:pr-4">
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">1812–1882 Heritage &amp; Guilds</p>
+                                <p class="font-serif text-sm sm:text-base leading-relaxed">The Brothers Grimm rescue oral folk memory; William Morris defends artisan guilds against mechanized factory uniformity.</p>
+                            </div>
+                            <div>
+                                <p class="font-sans text-[11px] uppercase tracking-wider mb-1" style="color: var(--text-muted);">2020s Sovereign Open Commons</p>
+                                <p class="font-serif text-sm sm:text-base leading-relaxed">Educators, communities, and developers preserve local languages and authorship on hardware they own rather than renting cloud silos.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Interactive Cited Thinkers & Works Index -->
+            <section aria-labelledby="index-heading">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+                    <div>
+                        <p class="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A27] mb-1.5">Companion Dossier • Part II</p>
+                        <h3 id="index-heading" class="font-display text-3xl sm:text-4xl font-semibold">Cited Thinkers &amp; Works Index</h3>
+                        <p class="font-serif text-sm sm:text-base mt-1" style="color: var(--text-secondary);">
+                            Select any figure below to highlight their appearance and role in the essay above.
+                        </p>
+                    </div>
+                    <button type="button" id="clear-highlight-btn" onclick="clearHighlight()" class="hidden self-start sm:self-auto px-3 py-1.5 rounded-lg border hairline text-xs font-sans uppercase tracking-wider hover:border-[#B84A27] transition-colors cursor-pointer">
+                        Clear Highlight
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5" id="thinkers-grid">
+                    <button type="button" onclick="highlightThinker('goethe', this)" class="thinker-card text-left p-4 rounded-xl border hairline elevated-card hover:border-[#B84A27] focus:outline-none cursor-pointer">
+                        <div class="flex items-baseline justify-between gap-2 mb-1">
+                            <span class="font-display font-bold text-lg">Johann Wolfgang von Goethe</span>
+                            <span class="font-sans text-[11px] text-[#B84A27] font-medium">1774</span>
+                        </div>
+                        <p class="font-serif italic text-sm mb-2" style="color: var(--text-secondary);">Prometheus (Ode)</p>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Manifesto of artistic autonomy celebrating human emotion and rebellion against rigid authority.</p>
+                    </button>
+
+                    <button type="button" onclick="highlightThinker('schiller', this)" class="thinker-card text-left p-4 rounded-xl border hairline elevated-card hover:border-[#B84A27] focus:outline-none cursor-pointer">
+                        <div class="flex items-baseline justify-between gap-2 mb-1">
+                            <span class="font-display font-bold text-lg">Friedrich Schiller</span>
+                            <span class="font-sans text-[11px] text-[#B84A27] font-medium">1795</span>
+                        </div>
+                        <p class="font-serif italic text-sm mb-2" style="color: var(--text-secondary);">On the Aesthetic Education of Man</p>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Critique of utilitarian specialization fracturing the wholeness of the human spirit.</p>
+                    </button>
+
+                    <button type="button" onclick="highlightThinker('friedrich', this)" class="thinker-card text-left p-4 rounded-xl border hairline elevated-card hover:border-[#B84A27] focus:outline-none cursor-pointer">
+                        <div class="flex items-baseline justify-between gap-2 mb-1">
+                            <span class="font-display font-bold text-lg">Caspar David Friedrich</span>
+                            <span class="font-sans text-[11px] text-[#B84A27] font-medium">c. 1817</span>
+                        </div>
+                        <p class="font-serif italic text-sm mb-2" style="color: var(--text-secondary);">Wanderer above the Sea of Fog</p>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Visual emblem of introspective human awe confronting an untamable, non-mathematical nature.</p>
+                    </button>
+
+                    <button type="button" onclick="highlightThinker('grimm', this)" class="thinker-card text-left p-4 rounded-xl border hairline elevated-card hover:border-[#B84A27] focus:outline-none cursor-pointer">
+                        <div class="flex items-baseline justify-between gap-2 mb-1">
+                            <span class="font-display font-bold text-lg">Jacob &amp; Wilhelm Grimm</span>
+                            <span class="font-sans text-[11px] text-[#B84A27] font-medium">1812</span>
+                        </div>
+                        <p class="font-serif italic text-sm mb-2" style="color: var(--text-secondary);">Kinder- und Hausmärchen</p>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Preserved oral folktales and mysticism dismissed by Enlightenment rationalists as superstition.</p>
+                    </button>
+
+                    <button type="button" onclick="highlightThinker('hugo', this)" class="thinker-card text-left p-4 rounded-xl border hairline elevated-card hover:border-[#B84A27] focus:outline-none cursor-pointer">
+                        <div class="flex items-baseline justify-between gap-2 mb-1">
+                            <span class="font-display font-bold text-lg">Victor Hugo</span>
+                            <span class="font-sans text-[11px] text-[#B84A27] font-medium">1831</span>
+                        </div>
+                        <p class="font-serif italic text-sm mb-2" style="color: var(--text-secondary);">Notre-Dame de Paris</p>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Championed Gothic cathedrals as humanity’s collective book of stone, inspiring architectural preservation.</p>
+                    </button>
+
+                    <button type="button" onclick="highlightThinker('ruskin', this)" class="thinker-card text-left p-4 rounded-xl border hairline elevated-card hover:border-[#B84A27] focus:outline-none cursor-pointer">
+                        <div class="flex items-baseline justify-between gap-2 mb-1">
+                            <span class="font-display font-bold text-lg">John Ruskin</span>
+                            <span class="font-sans text-[11px] text-[#B84A27] font-medium">1851–1853</span>
+                        </div>
+                        <p class="font-serif italic text-sm mb-2" style="color: var(--text-secondary);">The Stones of Venice</p>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Defended irregular Gothic stone carvings over machine precision as evidence of free human hands.</p>
+                    </button>
+
+                    <button type="button" onclick="highlightThinker('hoffmann', this)" class="thinker-card text-left p-4 rounded-xl border hairline elevated-card hover:border-[#B84A27] focus:outline-none cursor-pointer">
+                        <div class="flex items-baseline justify-between gap-2 mb-1">
+                            <span class="font-display font-bold text-lg">E.T.A. Hoffmann</span>
+                            <span class="font-sans text-[11px] text-[#B84A27] font-medium">1816</span>
+                        </div>
+                        <p class="font-serif italic text-sm mb-2" style="color: var(--text-secondary);">Der Sandmann</p>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Anticipated the uncanny valley through Olimpia, a mechanically flawless yet soulless automaton.</p>
+                    </button>
+
+                    <button type="button" onclick="highlightThinker('shelley', this)" class="thinker-card text-left p-4 rounded-xl border hairline elevated-card hover:border-[#B84A27] focus:outline-none cursor-pointer">
+                        <div class="flex items-baseline justify-between gap-2 mb-1">
+                            <span class="font-display font-bold text-lg">Mary Shelley</span>
+                            <span class="font-sans text-[11px] text-[#B84A27] font-medium">1818</span>
+                        </div>
+                        <p class="font-serif italic text-sm mb-2" style="color: var(--text-secondary);">Frankenstein; or, The Modern Prometheus</p>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Warned against scientific creation divorced from empathy, ethical stewardship, and human responsibility.</p>
+                    </button>
+
+                    <button type="button" onclick="highlightThinker('morris', this)" class="thinker-card text-left p-4 rounded-xl border hairline elevated-card hover:border-[#B84A27] focus:outline-none cursor-pointer">
+                        <div class="flex items-baseline justify-between gap-2 mb-1">
+                            <span class="font-display font-bold text-lg">William Morris</span>
+                            <span class="font-sans text-[11px] text-[#B84A27] font-medium">1882</span>
+                        </div>
+                        <p class="font-serif italic text-sm mb-2" style="color: var(--text-secondary);">Hopes and Fears for Art</p>
+                        <p class="font-sans text-xs leading-relaxed" style="color: var(--text-muted);">Arts and Crafts resistance condemning factory uniformity and defending the dignity of workmanship.</p>
+                    </button>
+                </div>
+            </section>
+        </aside>
+    </main>
+
+    <!-- Editorial Footer with Org Links -->
+    <footer class="border-t hairline py-10 px-5 text-center surface-box">
+        <p class="font-display font-bold tracking-[0.2em] text-sm uppercase">PROJECT PROMETHEUS FRAMEWORK</p>
+        <p class="font-serif italic text-xs sm:text-sm mt-1.5" style="color: var(--text-muted);">
+            Preserving the boundary between calculation and consciousness &bull; Authored by FJ
+        </p>
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs font-sans" style="color: var(--text-secondary);">
+            <a href="index.html" class="hover:text-[#B84A27] transition-colors">Organization Index</a>
+            <span aria-hidden="true">&bull;</span>
+            <a href="data-driven-mission.html" class="hover:text-[#B84A27] transition-colors">Data-Driven Mission</a>
+            <span aria-hidden="true">&bull;</span>
+            <a href="system-design.html" class="hover:text-[#B84A27] transition-colors">System Design</a>
+            <span aria-hidden="true">&bull;</span>
+            <a href="https://github.com/Project-Prometheus-Framework" target="_blank" rel="noopener noreferrer" class="hover:text-[#B84A27] transition-colors">GitHub &nearr;</a>
+            <span aria-hidden="true">&bull;</span>
+            <a href="https://huggingface.co/Project-Prometheus-Framework" target="_blank" rel="noopener noreferrer" class="hover:text-[#B84A27] transition-colors">Hugging Face &nearr;</a>
+        </div>
+    </footer>
+
+    <script>
+        // 1. Reading Progress Bar
+        function updateReadingProgress() {
+            const article = document.getElementById('essay-body');
+            const progressBar = document.getElementById('reading-progress');
+            if (!article || !progressBar) return;
+
+            const rect = article.getBoundingClientRect();
+            const windowHeight = window.innerHeight;
+            const totalScrollable = rect.height - windowHeight * 0.5;
+            const scrolled = -rect.top + windowHeight * 0.25;
+
+            let pct = (scrolled / Math.max(totalScrollable, 1)) * 100;
+            pct = Math.max(0, Math.min(100, pct));
+            progressBar.style.width = pct.toFixed(1) + '%';
+        }
+        window.addEventListener('scroll', updateReadingProgress, { passive: true });
+        window.addEventListener('resize', updateReadingProgress);
+
+        // 2. Theme Switcher (Parchment, Paper, Nocturne)
+        function setTheme(theme) {
+            if (theme === 'parchment') {
+                document.documentElement.removeAttribute('data-theme');
+            } else {
+                document.documentElement.setAttribute('data-theme', theme);
+            }
+
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.style.backgroundColor = 'transparent';
+                btn.style.color = 'var(--text-secondary)';
+            });
+
+            const activeBtn = document.getElementById('btn-theme-' + theme);
+            if (activeBtn) {
+                activeBtn.style.backgroundColor = 'var(--accent-ember)';
+                activeBtn.style.color = '#FFFFFF';
+            }
+        }
+
+        // 3. Font Size Switcher
+        const fontSizes = {
+            small: '1.05rem',
+            default: '1.1875rem',
+            large: '1.34rem'
+        };
+
+        function setFontSize(sizeKey) {
+            document.documentElement.style.setProperty('--essay-font-size', fontSizes[sizeKey] || fontSizes.default);
+
+            document.querySelectorAll('.size-btn').forEach(btn => {
+                btn.style.backgroundColor = 'transparent';
+                btn.style.color = 'var(--text-secondary)';
+            });
+
+            const activeBtn = document.getElementById('btn-size-' + sizeKey);
+            if (activeBtn) {
+                activeBtn.style.backgroundColor = 'var(--accent-ember)';
+                activeBtn.style.color = '#FFFFFF';
+            }
+        }
+
+        // 4. Historical Mirror Filter
+        function filterMirror(category) {
+            document.querySelectorAll('.mirror-filter').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.style.backgroundColor = 'var(--accent-ember)';
+                    btn.style.color = '#FFFFFF';
+                    btn.style.borderColor = 'var(--accent-ember)';
+                } else {
+                    btn.style.backgroundColor = 'transparent';
+                    btn.style.color = 'var(--text-secondary)';
+                    btn.style.borderColor = 'var(--border-hairline)';
+                }
+            });
+
+            document.querySelectorAll('.mirror-card').forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // 5. Cited Thinkers & Works Interactive Highlighter
+        let activeThinker = null;
+
+        function highlightThinker(thinkerId, cardEl) {
+            if (activeThinker === thinkerId) {
+                clearHighlight();
+                return;
+            }
+
+            clearHighlight();
+            activeThinker = thinkerId;
+
+            cardEl.style.borderColor = 'var(--accent-ember)';
+            cardEl.style.backgroundColor = 'var(--accent-ember-soft)';
+
+            const mentions = document.querySelectorAll(`.cite-mention[data-thinker="${thinkerId}"]`);
+            mentions.forEach(el => el.classList.add('is-highlighted'));
+
+            const clearBtn = document.getElementById('clear-highlight-btn');
+            if (clearBtn) clearBtn.classList.remove('hidden');
+
+            if (mentions.length > 0) {
+                mentions[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function clearHighlight() {
+            activeThinker = null;
+            document.querySelectorAll('.cite-mention.is-highlighted').forEach(el => {
+                el.classList.remove('is-highlighted');
+            });
+            document.querySelectorAll('.thinker-card').forEach(card => {
+                card.style.borderColor = '';
+                card.style.backgroundColor = '';
+            });
+            const clearBtn = document.getElementById('clear-highlight-btn');
+            if (clearBtn) clearBtn.classList.add('hidden');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setTheme('parchment');
+            setFontSize('default');
+            filterMirror('all');
+            updateReadingProgress();
+        });
+    </script>
+</body>
+</html>
